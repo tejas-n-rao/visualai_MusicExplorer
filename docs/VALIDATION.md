@@ -25,3 +25,5 @@ The Person 3 review branch integrates the updated shared UI from local `main`. T
 A before/after inventory verified all 8,045 source-data files and 24,173 existing cache files were retained. The catalog, CLAP/MERT matrices and handcrafted matrices retained their hashes. No data or cache paths are tracked by the fetched Person 3 branch. Its generated full spectrogram caches are not transferred by Git; the local UI reports missing caches until they are extracted.
 
 Atlas browser checks now verify automatic top-level genre selection in all four CLAP/Handcrafted UMAP/t-SNE maps, plus correct clicked-point media and playback. All source genre tags remain available in the point metadata.
+
+The live combined Person 3 branch also passed all four genre-coloured Atlas maps and all eight handcrafted browser checks (library/upload fingerprints, query retention, playback, source retrieval and reset), with no page errors. Browser screenshots were refreshed on that branch.
