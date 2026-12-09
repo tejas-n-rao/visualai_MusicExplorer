@@ -1,17 +1,17 @@
-"""Apple Embedding Atlas over cached CLAP projections, with lazy point media."""
+"""Apple Embedding Atlas over selectable reference representations."""
 import pandas as pd
 import streamlit as st
 
 from ..atlas_media import start_media_server
-from ..features import load_features
+from ..atlas_sources import REPRESENTATIONS, load_representation
 from ..projections import compute_projection, load_projection, projection_path, projection_spec
 
 
 @st.cache_resource
-def clap_source(tracks):
-    matrix, config = load_features("CLAP", tracks)
+def representation_source(name, tracks):
+    tracks, matrix, config = load_representation(name, tracks)
     matrix.flags.writeable = False
-    return matrix, config
+    return tracks, matrix, config
 
 
 @st.cache_resource
@@ -25,22 +25,35 @@ def atlas_frame(tracks, xy, base_url):
         raise ValueError("Atlas coordinates must match the catalog IDs.")
     rows = []
     for index, (track, point) in enumerate(zip(tracks, xy)):
-        genre = ", ".join(track.genre_tags or ())
+        # The FMA adapter puts the source's top-level genre first.
+        genre = track.genre_tags[0] if track.genre_tags else "Unknown"
+        tags = ", ".join(track.genre_tags or ())
         rows.append({"__row_index__": index, "track_id": track.track_id, "title": track.label,
-                     "artist": track.artist, "genre": genre,
-                     "description": f"{track.label} · {track.artist} · {genre} · {track.track_id}",
+                     "artist": track.artist, "genre": genre, "genre_tags": tags,
+                     "description": f"{track.label} · {track.artist} · {tags} · {track.track_id}",
                      "thumbnail": f"{base_url}/thumbnail/{track.track_id}",
                      "audio": f"{base_url}/audio/{track.track_id}", "x": float(point[0]), "y": float(point[1])})
     return pd.DataFrame(rows)
 
 
+def atlas_state(styles):
+    """Start every representation/map with genre colours and the normal Atlas views."""
+    return {"columnStyles": styles, "charts": {
+        "1": {"type": "embedding", "title": "Embedding", "pointSize": 3,
+              "data": {"x": "x", "y": "y", "text": "description", "category": "genre"}},
+        "2": {"type": "predicates", "title": "Filters"},
+        "3": {"type": "instances", "title": "Songs"},
+        "4": {"type": "count-plot", "title": "Genre", "data": {"field": "genre"}},
+    }}
+
+
 def render(explorer):
     from embedding_atlas.streamlit import embedding_atlas
 
-    st.subheader("CLAP Embedding Atlas")
-    st.caption("Click a dot to pin its metadata thumbnail and audio controls. Pan and zoom to explore the map.")
-    # Keep projection choices above the interactive map.
-    method = st.radio("Projection", ["UMAP", "t-SNE"], horizontal=True, key="atlas_method")
+    # Both representations use the same map, cache and point-media pipeline.
+    source_control, method_control = st.columns(2, vertical_alignment="bottom")
+    name = source_control.selectbox("Representation", REPRESENTATIONS, key="atlas_representation")
+    method = method_control.radio("Projection", ["UMAP", "t-SNE"], horizontal=True, key="atlas_method")
     with st.expander("Projection settings"):
         with st.form("atlas_settings"):
             seed = st.number_input("Projection seed", value=42, min_value=0, step=1)
@@ -51,18 +64,20 @@ def render(explorer):
             else:
                 perplexity = st.slider("Perplexity", 5, 80, 30)
             recompute = st.form_submit_button("Apply projection settings")
-    # Reuse validated CLAP vectors and matching coordinate caches.
+        st.caption("CLAP: cosine. Handcrafted: Euclidean on the frozen standardised features. "
+                   "Query weights apply in Handcrafted search. Two-dimensional distances are approximate.")
+    # Reuse validated reference features and matching coordinate caches.
     tracks = tuple(explorer.tracks)
     try:
-        matrix, config = clap_source(tracks)
+        tracks, matrix, config = representation_source(name, tracks)
         spec = projection_spec(tracks, matrix, config, method, seed, neighbors, min_dist, perplexity)
         path = projection_path(spec)
         if not path.exists() and not recompute:
             if not st.button(f"Compute {method} projection", key="compute_atlas"):
-                st.info("This layout has not been prepared yet. Compute it once to start exploring.")
+                st.info("Projection not prepared.")
                 return
         if not path.exists():
-            with st.spinner(f"Computing {method} from {len(tracks):,} CLAP vectors…"):
+            with st.spinner(f"Computing {name} {method}…"):
                 xy = compute_projection(tracks, matrix, spec)
         else:
             xy = load_projection(path, tracks, spec)
@@ -77,9 +92,8 @@ def render(explorer):
               "title": {"display": "hidden"}, "artist": {"display": "hidden"},
               "description": {"display": "hidden"}, "x": {"display": "hidden"}, "y": {"display": "hidden"},
               "__row_index__": {"display": "hidden"}}
-    st.caption(f"{len(frame):,} songs · CLAP · {method} · cosine input metric · seed {seed}. "
-               "Map distances are an approximation; retrieval uses the original embeddings.")
+    st.caption(f"{len(frame):,} songs · {matrix.shape[1]} features")
     # Empty labels work with the pinned component version.
     embedding_atlas(frame, x="x", y="y", text="description", labels=[],
                     show_table=False, show_charts=False, point_size=3,
-                    initial_state={"columnStyles": styles}, key=f"atlas_{path.stem}")
+                    initial_state=atlas_state(styles), key=f"atlas_{path.stem}_genre")
