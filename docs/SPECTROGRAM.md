@@ -51,7 +51,7 @@ Changing transform or descriptor reruns the active query in the matching cache. 
 - `runner.py`: new `spectro-extract`, `spectro-gradio` and `spectro-native` tasks.
 - `tile_player.py` and `app_streamlit.py` now read assets and JSON as UTF-8. On Windows the query reference line showed `Â·` before this change.
 - `tests/test_interfaces.py` now checks the implemented Spectrogram tab instead of the placeholder.
-- `requirements.txt` adds `scikit-image` and `matplotlib`. `requirements-lock.txt` was not regenerated.
+- `requirements.txt` adds `scikit-image` and `matplotlib`. `requirements-lock.txt` was refreshed during shared-UI integration on the local Mac environment.
 
 ## Measured on the 32-track FMA pilot
 

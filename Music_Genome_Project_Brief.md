@@ -61,7 +61,7 @@ This brief defines the implementation scope and technical context for a coding a
 #### Visual representation
 
 - Display square metadata cards for Person 1, as requested for the initial implementation. Use the actual title, artist, tags and excerpt duration where available.
-- Provide the dedicated CLAP Embedding Atlas tab described in Section 8, with cached UMAP and t-SNE layouts.
+- Provide the dedicated representation explorer in the Embedding Atlas tab described in Section 8, with cached UMAP and t-SNE layouts.
 - Show track metadata, model selection, similarity rank and similarity score when an item is selected.
 - Retrieval is driven by learned audio embeddings, not by the metadata card's pixels. Person 3 uses spectrogram thumbnails.
 
@@ -302,9 +302,9 @@ This section records the current integration direction and takes precedence over
 ```text
 Querying / Exploring
   Foundation models     # Person 1: existing CLAP/MERT querying and grid
-  Handcrafted           # Person 2: placeholder, collaborator implementation
+  Handcrafted           # Person 2: measured features and query/result fingerprints
   Spectrogram           # Person 3: placeholder, collaborator implementation
-Embedding Atlas         # CLAP vectors; interactive UMAP and t-SNE
+Embedding Atlas         # CLAP / Handcrafted selector; UMAP and t-SNE
 Embedding EDA           # Placeholder for later embedding analysis
 ```
 
@@ -314,13 +314,13 @@ Embedding EDA           # Placeholder for later embedding analysis
 - Person 3 must use the spectrogram itself as its thumbnail. Person 1 uses square metadata thumbnails. Empty placeholders must remain visibly unavailable rather than returning fabricated features or results.
 - Hidden tabs must not run inference or expensive projections. Switching views stops hidden playback while retaining the active query data.
 
-### CLAP Embedding Atlas
+### Representation explorer in Embedding Atlas
 
 - Use Apple's official [Embedding Atlas Streamlit component](https://apple.github.io/embedding-atlas/streamlit.html), not a replacement plotting library.
-- Read the existing ID-aligned CLAP audio embedding cache. Never generate text embeddings from metadata to stand in for the audio vectors.
-- Offer UMAP and t-SNE projections over the same usable reference IDs, with deterministic seeds, recorded settings and dependency versions. Cache each layout by source-vector identity, corpus fingerprint and projection configuration.
+- Offer a representation selector for CLAP audio embeddings and Handcrafted descriptors. Read the existing ID-aligned feature stores; never generate text embeddings from metadata to stand in for the audio vectors. Handcrafted maps reuse the frozen corpus preprocessing.
+- Offer UMAP and t-SNE for either representation over the same usable reference IDs, with deterministic seeds, recorded settings and dependency versions. Cache each layout by source-vector identity, corpus fingerprint and projection configuration.
 - On clicking a dot, show the correct square metadata thumbnail and an audio play/pause option through Atlas's native detail renderers. Resolve media by stable track ID and load it on demand rather than embedding the entire audio corpus into the page.
-- Pan/zoom and selection operate in the map. Explain that 2D distances approximate the original space; retrieval continues to use the original CLAP vectors.
+- Pan/zoom and selection operate in the map. Explain that 2D distances approximate the original space; retrieval continues to use the original representation and its declared metric. Handcrafted maps use Euclidean distance on standardised features, while its query tab keeps weighted calibrated group distance.
 - The Atlas view is Streamlit-only in this phase. Do not add an Atlas implementation to Gradio or native Python now. Existing grid/query deliverables in those formats remain intact.
 - Embedding EDA is a placeholder only; do not invent analyses or findings.
 
@@ -336,3 +336,13 @@ Embedding EDA           # Placeholder for later embedding analysis
 ### Local job control
 
 Stop the current Streamlit processes during this reorganization. `python scripts/stop_streamlit.py` stops Streamlit servers without terminating unrelated Python tasks. Validation may start a temporary local server; stop it again after checks so no Streamlit jobs remain running by default.
+
+### Query fingerprints and concise UI
+
+- Display the Handcrafted query fingerprint beside its reference preview for both library songs and uploads. Keep it separate from the selected-result fingerprint, using the same frozen preprocessing and colour scale.
+- Use the full 7,988-song reference catalog. Preserve all 8,000 downloaded originals and the existing exclusion inventory. Handcrafted extraction is resumable and parallel; scripts default to the full catalog and provide validation.
+- Keep names, counts, metadata and controls visible. Put explanatory paragraphs, fingerprint legends, metric details and control guides in tooltips or collapsed help.
+
+### Readmes and default Atlas colours
+
+Use `README.md` as the shared project guide, `README_PERSON_1.md` for foundation/shared work, `README_PERSON_2.md` for the exact handcrafted representation structure, and `CONTRIBUTIONS.md` for file attribution including shared-file extensions. Preserve each collaborator's original commit history when integrating branches. Atlas defaults to colouring points by the supplied top-level genre in every representation and projection; keep the complete genre list as metadata.
