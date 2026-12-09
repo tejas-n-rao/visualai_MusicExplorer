@@ -6,6 +6,7 @@ render_query_preview, Explorer.song_choices/audio_query/tag_choices and grid_png
 """
 import math
 import tempfile
+import uuid
 from pathlib import Path
 
 import streamlit as st
@@ -18,9 +19,26 @@ from music_genome.tile_player import render_canvas, render_query_preview
 
 GROUP_HELP = {"rhythm": "tempo, onsets, tempogram", "harmony": "chroma, tonnetz", "timbre": "MFCCs, spectral shape",
               "dynamics": "RMS level", "texture": "spectral contrast, zero crossings", "repetition": "chroma lag similarity"}
+GROUP_EXPLANATION = {
+    "rhythm": "Match estimated tempo and the frequency/strength of note attacks.",
+    "harmony": "Match pitch-class energy and tonal balance; these are not chord labels.",
+    "timbre": "Match tone colour and spectral brightness, such as dark versus bright sound.",
+    "dynamics": "Match recording level and its variation; RMS is not calibrated loudness.",
+    "texture": "Match spectral contrast and zero crossings, which describe noisiness and spectral texture.",
+    "repetition": "Match short repeating pitch patterns within the excerpt.",
+}
 DEFAULTS = {"order": "Original", "layout": "Raster", "seed": 42, "columns": 4, "page": 1, "page_size": 16, "k": 8,
             "metadata_filter": "", "tag_group": "Genre", "tag": "", "selected_id": None, "query": None,
             "weights": {g: 1.0 for g in hc.GROUPS}, "attribute_ranges": {}}
+
+
+def render_fingerprint(heading, label, values, missing, key):
+    """Query and selected-song strips share the same scale, groups and legend."""
+    with st.container(key=key):
+        st.markdown(f"**{heading}**")
+        st.image(hc.fingerprint_image(values, missing), width="stretch")
+        st.caption(label, help="Blue = below corpus average; red = above; grey = imputed. "
+                   "The shared corpus scale is clipped to ±3 standard deviations for display only.")
 
 
 def render(explorer, dataset_status):
@@ -36,6 +54,9 @@ def render(explorer, dataset_status):
     state = {**DEFAULTS, **st.session_state.get("hc_view", {})}
     st.session_state.hc_view = state
     st.session_state.setdefault("hc_order", state["order"])
+    st.caption(f"{len(store.ids):,} songs · {len(hc.FEATURE_NAMES)} features")
+    if store.spec["failed_tracks"]:
+        st.info(f"{store.spec['failed_tracks']} catalog songs have no handcrafted features; extraction reasons are recorded locally.")
 
     def set_query(kind, value):
         """Run the weighted search now so errors surface at the input, then switch to similarity order."""
@@ -45,14 +66,26 @@ def render(explorer, dataset_status):
         view.update(query=query, order="Similarity", page=1)
         if kind == "example":
             view["selected_id"] = value
+            if "_hc_uploads" in st.session_state:
+                st.session_state.pop("_hc_uploads").cleanup()
         st.session_state.hc_order = "Similarity"
 
     def select_tile(track_id):
         st.session_state.hc_view["selected_id"] = track_id
 
+    def reset_controls():
+        """Reset this prong's query and widgets together, retaining its feature store."""
+        folder = st.session_state.pop("_hc_uploads", None)
+        if folder:
+            folder.cleanup()
+        for key in list(st.session_state):
+            if key.startswith("hc_") and key not in ("hc_store", "hc_store_for"):
+                del st.session_state[key]
+        st.session_state._playback_epoch = uuid.uuid4().hex
+
     # Query inputs above the grid: library song or uploaded audio.
     with st.container(border=True, key="hc_search_bar"):
-        st.markdown("### Find music by measured characteristics")
+        st.markdown("### Find music")
         mode = st.radio("Search method", ["Library song", "Audio file"], horizontal=True, key="hc_mode",
                         label_visibility="collapsed")
         try:
@@ -73,27 +106,49 @@ def render(explorer, dataset_status):
                     if st.form_submit_button("Find similar", type="primary"):
                         if upload is None or upload.size > 50 * 1024**2:
                             raise ValueError("Choose an audio file under 50 MB.")
-                        folder = st.session_state.setdefault("_hc_uploads", tempfile.TemporaryDirectory(prefix="hc-query-"))
-                        for old in Path(folder.name).iterdir():
-                            old.unlink()
-                        target = Path(folder.name) / f"query{Path(upload.name).suffix}"
-                        target.write_bytes(upload.getvalue())
-                        with st.spinner("Measuring the uploaded audio…"):
-                            set_query("audio", str(target))
+                        if "_hc_uploads" not in st.session_state:
+                            st.session_state._hc_uploads = tempfile.TemporaryDirectory(prefix="hc-query-")
+                        folder = Path(st.session_state._hc_uploads.name)
+                        with tempfile.NamedTemporaryFile(dir=folder, suffix=Path(upload.name).suffix, delete=False) as target:
+                            target.write(upload.getvalue())
+                        try:
+                            with st.spinner("Measuring the uploaded audio…"):
+                                set_query("audio", target.name)
+                        except (ValueError, OSError, RuntimeError):
+                            Path(target.name).unlink(missing_ok=True)
+                            raise
+                        for old in folder.iterdir():
+                            if str(old) != target.name:
+                                old.unlink()
         except (ValueError, OSError, RuntimeError) as exc:
             st.error(str(exc))
         try:
             render_query_preview(explorer, state, key="hc_query_preview")
+            if state["query"]:
+                values, _, missing = store.query_fingerprint(state["query"])
+                query = state["query"]
+                label = explorer.lookup[query["value"]].label if query["kind"] == "example" else "Uploaded query audio"
+                render_fingerprint("Query fingerprint", label, values, missing, "hc_query_fingerprint")
         except (ValueError, OSError, RuntimeError) as exc:
             st.info(f"Query preview unavailable: {exc}")
 
     # Sidebar: group weights, attribute ranges, metadata filter and grid layout.
     with st.sidebar:
         st.header("Handcrafted controls")
+        with st.expander("How these controls work"):
+            st.markdown("**Weights** decide which acoustic properties matter when matching the query. "
+                        "They are relative: doubling every weight gives the same ranking. Zero ignores a group. "
+                        "Press **Apply weights** to update distances; at least one weight must stay positive.")
+            st.markdown("**Attribute ranges** restrict which songs can appear, using measured values such as BPM. "
+                        "Enable a checkbox to set its range. Ranges, metadata and genre filters apply immediately, "
+                        "before choosing the top matches; they do not change the query fingerprint.")
+            st.markdown("**Track ordering** chooses Original, seeded Random or query Similarity. "
+                        "**Grid traversal** only changes tile placement. **Matches** sets the number of query results; "
+                        "**Tracks per page** sets page size. **Random seed** makes Random order repeatable. "
+                        "Distances are lower for closer matches and are not probabilities.")
         with st.form("hc_weights_form"):
-            st.caption("Group weights (0 = ignore that group). Applied on Apply.")
             proposed = {g: st.slider(f"{g.title()} — {GROUP_HELP[g]}", 0.0, 3.0, float(state["weights"][g]), 0.25,
-                                     key=f"hc_w_{g}") for g in hc.GROUPS}
+                                     key=f"hc_w_{g}", help=GROUP_EXPLANATION[g]) for g in hc.GROUPS}
             if st.form_submit_button("Apply weights", width="stretch"):
                 if sum(proposed.values()) <= 0:
                     st.error("At least one weight must be above zero.")
@@ -112,7 +167,6 @@ def render(explorer, dataset_status):
                     ranges[label] = st.slider(f"{label} range", low, high, tuple(map(float, current)), key=f"hc_r_{name}")
             if ranges != state["attribute_ranges"]:
                 state["attribute_ranges"], state["page"] = ranges, 1
-            st.caption("Tracks with a missing value never match a range.")
         state["metadata_filter"] = st.text_input("Filter metadata", value=state["metadata_filter"], key="hc_filter",
                                                  placeholder="Artist, title or tags")
         tags = {value: label for label, value in explorer.tag_choices("Genre")}
@@ -127,9 +181,7 @@ def render(explorer, dataset_status):
             state["k"] = st.select_slider("Matches", [8, 16, 32, 64], value=state["k"], key="hc_k")
             state["page_size"] = st.select_slider("Tracks per page", [8, 16, 32, 64], value=state["page_size"], key="hc_page_size")
             state["seed"] = st.number_input("Random seed", value=int(state["seed"]), step=1, key="hc_seed")
-        if st.button("Reset query and filters", width="stretch", key="hc_reset"):
-            st.session_state.pop("hc_view", None)
-            st.rerun()
+        st.button("Reset query and filters", width="stretch", key="hc_reset", on_click=reset_controls)
 
     # One ordering + one shared renderer for every layout.
     try:
@@ -151,17 +203,16 @@ def render(explorer, dataset_status):
     with collection:
         previous, count, following = st.columns([1, 3, 1], vertical_alignment="center")
         previous.button("← Previous", disabled=grid.page <= 1, on_click=change_page, args=(-1,), key="hc_prev", width="stretch")
-        note = " · filter-only result (stable ID order)" if state["attribute_ranges"] and not state["query"] else ""
-        count.caption(f"{grid.total:,} tracks · page {grid.page} of {grid.pages}{note}")
+        count.caption(f"{grid.total:,} tracks · page {grid.page} of {grid.pages}")
         following.button("Next →", disabled=grid.page >= grid.pages, on_click=change_page, args=(1,), key="hc_next", width="stretch")
         render_canvas(grid, explorer, state, "hc_grid", on_select=select_tile)
         if not grid.total:
             st.info("No tracks match these filters or ranges.")
         selected = state["selected_id"]
         if selected in store.row:
-            z, raw, missing = store.fingerprint(selected)
-            st.image(hc.fingerprint_image(z, missing), caption=f"Feature fingerprint of {explorer.lookup[selected].label}: "
-                     "blue = below corpus average, red = above (±3 sd), grey = imputed", width="stretch")
+            z, _, missing = store.fingerprint(selected)
+            render_fingerprint("Selected song fingerprint", explorer.lookup[selected].label,
+                               z, missing, "hc_selected_fingerprint")
         with st.expander("Download this view"):
             a, b = st.columns(2)
             a.download_button("Results CSV", hc.results_csv(explorer.lookup, ids, matches, state),
@@ -170,7 +221,7 @@ def render(explorer, dataset_status):
 
     with side:
         st.subheader("Similarity")
-        st.caption("Weighted group distance · lower = more similar · not a probability")
+        st.caption("Weighted distance ↓", help="Lower = more similar. These are not probabilities.")
         if matches:
             st.dataframe([{"Song": explorer.lookup[i].label, "Distance": d} for i, d in matches], hide_index=True,
                          height=min(350, 36 * (len(matches) + 1)),
@@ -184,7 +235,7 @@ def render(explorer, dataset_status):
                 set_query("example", selected)
                 st.rerun()
             if selected in parts:
-                st.caption("Distance by group (weighted; sums to the total)")
+                st.caption("Distance by group", help="Weighted contributions sum to the total distance.")
                 st.dataframe([{"Group": g, "Contribution": parts[selected][g]} for g in hc.GROUPS], hide_index=True,
                              column_config={"Contribution": st.column_config.NumberColumn(format="%.3f")})
             if selected in store.row:
@@ -193,5 +244,3 @@ def render(explorer, dataset_status):
                     shown = [n for n in hc.FEATURE_NAMES if not any(s in n for s in ("mfcc", "chroma", "tonnetz", "contrast", "tempogram"))]
                     st.dataframe([{"Descriptor": n, "Value": None if missing[hc.FEATURE_NAMES.index(n)] else
                                    float(raw[hc.FEATURE_NAMES.index(n)]), "Unit": hc.unit_of(n)} for n in shown], hide_index=True)
-        else:
-            st.caption("Select a tile to inspect, listen and see its fingerprint.")

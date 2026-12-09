@@ -4,9 +4,14 @@ Pipeline: audio -> raw descriptors (6 named groups) -> median impute -> log for 
 -> standardise with reference statistics -> per-group RMS distance / calibration -> weighted sum.
 Smaller distance ranks first. Preprocessing is fitted once on the corpus and reused for uploads.
 """
+import hashlib
 import json
+import multiprocessing
+import tempfile
 import time
+from concurrent.futures import ProcessPoolExecutor
 from importlib.metadata import version
+from pathlib import Path
 
 import librosa
 import numpy as np
@@ -227,27 +232,52 @@ def cache_dir():
     return CACHE / REPRESENTATION
 
 
-def build_cache(tracks, log=print):
+def extract_track(track):
+    """Resume one descriptor row, tied to its audio, excerpt and settings."""
+    identity = [CONFIG, track.audio_sha256, track.excerpt_start_s, track.excerpt_duration_s]
+    key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+    point = cache_dir() / "checkpoints" / f"{key}.npy"
+    try:
+        if point.exists():
+            vector = np.load(point, allow_pickle=False)
+        else:
+            vector = describe_file(track.audio_path, track.excerpt_start_s, track.excerpt_duration_s)
+        if vector.shape != (len(FEATURE_NAMES),) or np.isinf(vector).any():
+            raise ValueError("Invalid descriptor row; rebuild this cache.")
+        if not point.exists():
+            # Publish complete checkpoints so interrupted runs can resume safely.
+            with tempfile.NamedTemporaryFile(dir=point.parent, suffix=".npy", delete=False) as target:
+                np.save(target, vector, allow_pickle=False)
+                temporary = target.name
+            Path(temporary).replace(point)
+        return vector, None
+    except (ValueError, OSError, RuntimeError) as exc:
+        return None, {"track_id": track.track_id, "stage": "handcrafted extraction", "error": str(exc)}
+
+
+def build_cache(tracks, log=print, workers=1):
     """Extract every track, record failures, fit preprocessing and write the versioned cache."""
     root = cache_dir()
     checkpoints = root / "checkpoints"
     checkpoints.mkdir(parents=True, exist_ok=True)
     rows, ids, failures = [], [], []
     start = time.perf_counter()
-    for n, track in enumerate(tracks, 1):
-        point = checkpoints / f"{track.audio_sha256[:32]}.npy"
-        try:
-            if point.exists():
-                vector = np.load(point, allow_pickle=False)
+    if workers < 1:
+        raise ValueError("Use at least one extraction worker.")
+    pool = ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn")) if workers > 1 else None
+    try:
+        results = pool.map(extract_track, tracks, chunksize=4) if pool else map(extract_track, tracks)
+        for n, (track, (vector, failure)) in enumerate(zip(tracks, results), 1):
+            if failure:
+                failures.append(failure)
             else:
-                vector = describe_file(track.audio_path, track.excerpt_start_s, track.excerpt_duration_s)
-                np.save(point, vector, allow_pickle=False)
-            rows.append(vector)
-            ids.append(track.track_id)
-        except (ValueError, OSError, RuntimeError) as exc:
-            failures.append({"track_id": track.track_id, "stage": "handcrafted extraction", "error": str(exc)})
-        if n % 25 == 0 or n == len(tracks):
-            log(f"handcrafted {n}/{len(tracks)} · {len(failures)} failed")
+                rows.append(vector)
+                ids.append(track.track_id)
+            if n % 25 == 0 or n == len(tracks):
+                log(f"handcrafted {n}/{len(tracks)} · {len(failures)} failed")
+    finally:
+        if pool:
+            pool.shutdown(wait=True, cancel_futures=True)
     with (root / "failures.jsonl").open("w") as stream:
         for failure in failures:
             stream.write(json.dumps(failure) + "\n")
@@ -272,10 +302,39 @@ def build_cache(tracks, log=print):
             "score_order": "ascending (smaller = more similar)",
             "manifest_sha256": manifest_fingerprint(tracks), "valid_tracks": len(ids),
             "failed_tracks": len(failures), "extraction_seconds": round(elapsed, 2),
+            "workers": workers,
             "dependency_versions": {p: version(p) for p in ("librosa", "numpy", "scipy", "soundfile")}}
     (root / "spec.json").write_text(json.dumps(spec, indent=2))
     log(f"handcrafted cache: {len(ids)} tracks, {len(failures)} failures, {elapsed:.1f} s")
     return spec
+
+
+def validate_cache(tracks):
+    """Check reference coverage, frozen preprocessing and self-query exclusion."""
+    store = HandcraftedStore(tracks)
+    catalog = {track.track_id for track in tracks}
+    failures = [json.loads(line) for line in (cache_dir() / "failures.jsonl").read_text().splitlines()]
+    failed_ids = {item["track_id"] for item in failures}
+    if set(store.ids) & failed_ids or set(store.ids) | failed_ids != catalog:
+        raise ValueError("Feature rows and recorded failures must cover the catalog exactly.")
+    if np.isinf(store.raw).any() or not np.array_equal(store.missing, np.isnan(store.raw)):
+        raise ValueError("Raw descriptors or missing-value flags are invalid.")
+    if not np.allclose(store.z, apply_preprocessing(store.raw, store.prep), atol=1e-4, rtol=1e-4):
+        raise ValueError("Cached features do not match the frozen corpus preprocessing.")
+    weights = {group: 1.0 for group in GROUPS}
+    for track_id in (store.ids[0], store.ids[len(store.ids) // 2], store.ids[-1]):
+        query = {"kind": "example", "value": track_id}
+        values, raw, missing = store.query_fingerprint(query)
+        expected, _, _ = store.fingerprint(track_id)
+        if not np.array_equal(values, expected) or not np.array_equal(missing, np.isnan(raw)):
+            raise ValueError("Query and reference fingerprints do not use the same scale.")
+        ranked, _ = store.cached_search(query, weights)
+        if track_id in dict(ranked) or not all(np.isfinite(distance) for _, distance in ranked):
+            raise ValueError("Library queries must exclude themselves and return finite distances.")
+    report = {"catalog_tracks": len(tracks), "valid_tracks": len(store.ids), "failed_tracks": len(failures),
+              "dimensions": len(FEATURE_NAMES), "frozen_preprocessing": True, "query_fingerprints": True}
+    (cache_dir() / "validation.json").write_text(json.dumps(report, indent=2))
+    return report
 
 
 class HandcraftedStore:
@@ -296,7 +355,10 @@ class HandcraftedStore:
         self.missing = np.load(root / "missing_mask.npy", allow_pickle=False)
         self.prep = json.loads((root / "preprocessing.json").read_text())
         self.spec = spec
-        if not (len(self.ids) == len(self.raw) == len(self.z) == len(set(self.ids))):
+        shape = (len(self.ids), len(FEATURE_NAMES))
+        if (len(self.ids) != len(set(self.ids)) or not set(self.ids) <= {track.track_id for track in tracks}
+                or any(values.shape != shape for values in (self.raw, self.z, self.missing))
+                or not np.isfinite(self.z).all()):
             raise ValueError("Handcrafted cache rows and IDs do not align. Rebuild it.")
         self.row = {track_id: i for i, track_id in enumerate(self.ids)}
 
@@ -307,8 +369,15 @@ class HandcraftedStore:
                 raise ValueError("This track has no handcrafted descriptors (see failures.jsonl).")
             return self.z[self.row[value]], self.raw[self.row[value]], value
         if kind == "audio":
-            raw = describe_file(value)
-            return apply_preprocessing(raw, self.prep)[0], raw, None
+            from .dataset import file_hash
+            key = file_hash(value)
+            memo = self.__dict__.setdefault("_audio_queries", {})
+            if key not in memo:
+                if len(memo) >= 8:
+                    memo.pop(next(iter(memo)))
+                raw = describe_file(value)
+                memo[key] = apply_preprocessing(raw, self.prep)[0], raw, None
+            return memo[key]
         raise ValueError("Handcrafted search supports library songs and audio uploads, not text.")
 
     def search(self, kind, value, weights, allowed_ids=None, k=None):
@@ -339,6 +408,11 @@ class HandcraftedStore:
         """Standardised row clipped to +/-3 for display only, plus raw values and missing flags."""
         i = self.row[track_id]
         return np.clip(self.z[i], -3, 3), self.raw[i], self.missing[i]
+
+    def query_fingerprint(self, query):
+        """Display the active query using the same corpus scale as result fingerprints."""
+        z, raw, _ = self.query_vector(query["kind"], query["value"])
+        return np.clip(z, -3, 3), raw, np.isnan(raw)
 
 
 # ---------- collection view (uses the shared filter/ordering functions, unchanged) ----------
@@ -379,10 +453,13 @@ def results_csv(lookup, ids, matches, state):
 
 def fingerprint_image(values, missing, cell=6, height=46):
     """Grouped heatmap strip: fixed column order, global -3..+3 scale (blue low, red high), grey = imputed."""
-    from PIL import Image, ImageDraw
+    from PIL import Image, ImageDraw, ImageFont
     groups = group_indices()
     gap = 4
-    width = len(values) * cell + gap * (len(GROUPS) - 1)
+    # Reserve room for short groups' labels without changing descriptor widths.
+    font = ImageFont.load_default()
+    widths = {g: max(len(groups[g]) * cell, int(font.getlength(g)) + 1) for g in GROUPS}
+    width = sum(widths.values()) + gap * (len(GROUPS) - 1)
     image = Image.new("RGB", (width, height + 16), "#101824")
     draw = ImageDraw.Draw(image)
     x = 0
@@ -394,6 +471,6 @@ def fingerprint_image(values, missing, cell=6, height=46):
                 (int(255 * min(1, 2 * t)), int(255 * min(1, 2 * t, 2 - 2 * t)), int(255 * min(1, 2 - 2 * t))))
             draw.rectangle((x, 0, x + cell - 1, height), fill=colour)
             x += cell
-        draw.text((start, height + 3), g, fill="#c0cede")
-        x += gap
+        draw.text((start, height + 3), g, fill="#c0cede", font=font)
+        x = start + widths[g] + gap
     return image

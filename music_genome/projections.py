@@ -1,4 +1,4 @@
-"""Versioned 2D layouts of the existing CLAP vectors; retrieval stays in 512D."""
+"""Versioned 2D layouts; querying keeps using the original representation."""
 import hashlib
 import json
 import time
@@ -12,8 +12,8 @@ from .settings import CACHE
 
 def projection_spec(tracks, matrix, config, method, seed=42, neighbors=15, min_dist=.1, perplexity=30):
     """Tie coordinates to exact vectors, IDs, algorithm settings and dependencies."""
-    if config.get("model") != "CLAP" or method not in ("UMAP", "t-SNE"):
-        raise ValueError("Choose UMAP or t-SNE for the CLAP feature store.")
+    if config.get("model") not in ("CLAP", "Handcrafted") or method not in ("UMAP", "t-SNE"):
+        raise ValueError("Choose UMAP or t-SNE for CLAP or Handcrafted.")
     if len(tracks) < 4 or matrix.ndim != 2 or matrix.shape[0] != len(tracks) or not np.isfinite(matrix).all():
         raise ValueError("A projection needs at least four aligned, finite feature rows.")
     params = {"neighbors": min(int(neighbors), len(tracks) - 1), "min_dist": float(min_dist)} if method == "UMAP" else {
@@ -22,17 +22,20 @@ def projection_spec(tracks, matrix, config, method, seed=42, neighbors=15, min_d
         raise ValueError("Use at least two UMAP neighbors and a minimum distance between 0 and 1.")
     if method == "t-SNE" and params["perplexity"] <= 0:
         raise ValueError("t-SNE perplexity must be positive.")
-    return {"schema": 1, "model": "CLAP", "checkpoint": config["checkpoint"], "revision": config["revision"],
+    spec = {"schema": 1, "model": config["model"], "checkpoint": config["checkpoint"], "revision": config["revision"],
             "manifest_sha256": manifest_fingerprint(tracks),
             "vectors_sha256": hashlib.sha256(np.ascontiguousarray(matrix).tobytes()).hexdigest(),
-            "method": method, "metric": "cosine", "seed": int(seed), "parameters": params,
+            "method": method, "metric": config.get("projection_metric", "cosine"), "seed": int(seed), "parameters": params,
             "dependencies": {name: version(name) for name in
                 ("numpy", "scikit-learn", "umap-learn")}}
+    if "representation_config" in config:
+        spec["representation_config"] = config["representation_config"]
+    return spec
 
 
 def projection_path(spec, directory=None):
     key = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:20]
-    return (directory or CACHE / "projections") / f"clap_{spec['method'].lower().replace('-', '')}_{key}.npz"
+    return (directory or CACHE / "projections") / f"{spec['model'].lower()}_{spec['method'].lower().replace('-', '')}_{key}.npz"
 
 
 def load_projection(path, tracks, spec):
@@ -57,12 +60,12 @@ def compute_projection(tracks, matrix, spec, directory=None):
     start = time.perf_counter()
     if spec["method"] == "UMAP":
         from umap import UMAP
-        reducer = UMAP(n_components=2, metric="cosine", random_state=spec["seed"], n_jobs=1,
+        reducer = UMAP(n_components=2, metric=spec["metric"], random_state=spec["seed"], n_jobs=1,
                        n_neighbors=spec["parameters"]["neighbors"], min_dist=spec["parameters"]["min_dist"],
                        n_epochs=300, low_memory=True, compatibility_layout=True)
     else:
         from sklearn.manifold import TSNE
-        reducer = TSNE(n_components=2, metric="cosine", random_state=spec["seed"], init="pca",
+        reducer = TSNE(n_components=2, metric=spec["metric"], random_state=spec["seed"], init="pca",
                        perplexity=spec["parameters"]["perplexity"], max_iter=spec["parameters"]["max_iter"],
                        learning_rate="auto", method="barnes_hut", n_jobs=4)
     xy = np.asarray(reducer.fit_transform(np.array(matrix, dtype=np.float32, copy=True)), dtype=np.float32)

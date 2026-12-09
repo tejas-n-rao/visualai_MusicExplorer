@@ -9,18 +9,20 @@ from PIL import Image
 from music_genome.atlas_media import media_handler
 from music_genome.projections import compute_projection, load_projection, projection_path, projection_spec
 from music_genome.similarity import normalise
-from music_genome.ui.atlas import atlas_frame
+from music_genome.ui.atlas import atlas_frame, atlas_state
 
 
-def test_projection_uses_vectors_preserves_ids_and_rejects_stale_settings(tracks, tmp_path):
+@pytest.mark.parametrize("model, metric", [("CLAP", "cosine"), ("Handcrafted", "euclidean")])
+def test_projection_uses_vectors_preserves_ids_and_rejects_stale_settings(tracks, tmp_path, model, metric):
     matrix = normalise(np.random.default_rng(42).normal(size=(len(tracks), 8)))
     original = matrix.copy()
-    config = {"model": "CLAP", "checkpoint": "test fixture", "revision": "test fixture"}
+    config = {"model": model, "checkpoint": "test fixture", "revision": "test fixture", "projection_metric": metric}
     spec = projection_spec(tracks, matrix, config, "t-SNE")
     xy = compute_projection(tracks, matrix, spec, tmp_path)
     assert xy.shape == (20, 2) and np.isfinite(xy).all()
     np.testing.assert_array_equal(matrix, original)
     path = projection_path(spec, tmp_path)
+    assert spec["metric"] == metric and path.name.startswith(model.lower() + "_tsne_")
     np.testing.assert_array_equal(load_projection(path, tracks[::-1], spec), xy[::-1])
     np.testing.assert_array_equal(compute_projection(tracks, matrix, spec, tmp_path), xy)
     with pytest.raises(ValueError, match="settings changed"):
@@ -31,6 +33,36 @@ def test_projection_uses_vectors_preserves_ids_and_rejects_stale_settings(tracks
     assert frame.track_id.tolist() == [track.track_id for track in tracks]
     assert frame.iloc[-1].audio.endswith("/audio/" + tracks[-1].track_id)
     assert frame.iloc[-1].thumbnail.endswith("/thumbnail/" + tracks[-1].track_id)
+
+
+def test_atlas_groups_by_primary_genre_and_retains_full_tags(tracks):
+    catalog = [replace(tracks[0], genre_tags=("Rock", "Indie Rock")), replace(tracks[1], genre_tags=None)]
+    frame = atlas_frame(catalog, np.zeros((2, 2)), "http://127.0.0.1:1234")
+    assert frame.genre.tolist() == ["Rock", "Unknown"]
+    assert frame.iloc[0].genre_tags == "Rock, Indie Rock"
+    assert "Indie Rock" in frame.iloc[0].description
+    state = atlas_state({})
+    assert state["charts"]["1"]["data"]["category"] == "genre"
+
+
+def test_handcrafted_atlas_reuses_frozen_features_and_aligns_ids(tracks, monkeypatch):
+    from types import SimpleNamespace
+    from music_genome import handcrafted
+    from music_genome.atlas_sources import load_representation
+
+    matrix = np.arange(len(tracks) * 8, dtype=np.float32).reshape(len(tracks), 8)
+    store = SimpleNamespace(ids=[track.track_id for track in reversed(tracks)], z=matrix,
+                            prep={"mean": [1], "std": [2]},
+                            spec={"config": {"version": 1}, "representation_id": "handcrafted_v1"})
+    monkeypatch.setattr(handcrafted, "HandcraftedStore", lambda catalog: store)
+    aligned, actual, config = load_representation("Handcrafted", tracks)
+    assert [track.track_id for track in aligned] == store.ids
+    np.testing.assert_array_equal(actual, matrix)
+    assert config["projection_metric"] == "euclidean"
+    assert config["representation_config"]["preprocessing"] == store.prep
+    revision = config["revision"]
+    store.prep = {"mean": [2], "std": [2]}
+    assert load_representation("Handcrafted", tracks)[2]["revision"] != revision
 
 
 def test_lazy_media_is_bounded_and_cannot_read_outside_catalog(tracks):

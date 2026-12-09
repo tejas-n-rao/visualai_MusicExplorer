@@ -129,3 +129,94 @@ def test_collection_filters_before_ranking_and_exports_distances():
     assert ids == ["b", "c"] and matches == [("b", 0.2), ("c", 0.3)]
     text = hc.results_csv({t.track_id: t for t in tracks}, ids, matches, state)
     assert "weighted_distance" in text.splitlines()[0] and ",1,0.2," in text
+
+
+@pytest.fixture
+def feature_store(corpus, tracks):
+    """A small real descriptor table without loading a corpus from disk."""
+    raw, prep = corpus
+    catalog = tracks[:len(raw)]
+    store = hc.HandcraftedStore.__new__(hc.HandcraftedStore)
+    store.ids = [track.track_id for track in catalog]
+    store.row = {track_id: index for index, track_id in enumerate(store.ids)}
+    store.raw, store.prep = raw.copy(), prep
+    store.z = hc.apply_preprocessing(raw, prep)
+    store.missing = np.isnan(raw)
+    store.spec = {"failed_tracks": 0}
+    return store, catalog
+
+
+def test_query_fingerprint_shares_corpus_scale_and_upload_measurement(feature_store, tmp_path, monkeypatch):
+    store, catalog = feature_store
+    query = {"kind": "example", "value": catalog[0].track_id}
+    actual = store.query_fingerprint(query)
+    expected = store.fingerprint(catalog[0].track_id)
+    for a, b in zip(actual, expected):
+        np.testing.assert_array_equal(a, b)
+    # Upload fingerprints and rankings reuse the same measured row across weight changes.
+    path = tmp_path / "query.wav"
+    path.write_bytes(b"fixture identity one")
+    measured = store.raw[1].copy()
+    measured[0] = np.nan
+    calls = []
+    monkeypatch.setattr(hc, "describe_file", lambda value: (calls.append(value), measured.copy())[1])
+    query = {"kind": "audio", "value": str(path)}
+    store.cached_search(query, {group: 1 for group in hc.GROUPS})
+    values, raw, missing = store.query_fingerprint(query)
+    store.cached_search(query, {"timbre": 1})
+    assert calls == [str(path)] and missing[0]
+    np.testing.assert_allclose(values, np.clip(hc.apply_preprocessing(measured, store.prep)[0], -3, 3))
+    path.write_bytes(b"fixture identity two")
+    store.query_fingerprint(query)
+    assert len(calls) == 2  # A changed file must not reuse the old fingerprint.
+
+
+def test_extraction_resumes_valid_rows_and_validates_store(corpus, tracks, tmp_path, monkeypatch):
+    raw, _ = corpus
+    catalog = tracks[:len(raw)]
+    monkeypatch.setattr(hc, "CACHE", tmp_path)
+    lookup = {track.audio_path: row for track, row in zip(catalog, raw)}
+    calls = []
+    monkeypatch.setattr(hc, "describe_file", lambda path, *args: (calls.append(path), lookup[path].copy())[1])
+    hc.build_cache(catalog, log=lambda message: None)
+    assert len(calls) == len(catalog)
+    hc.build_cache(catalog, log=lambda message: None)
+    assert len(calls) == len(catalog)
+    report = hc.validate_cache(catalog)
+    assert report["valid_tracks"] == len(catalog) and report["failed_tracks"] == 0
+    assert report["query_fingerprints"] and report["frozen_preprocessing"]
+
+
+def test_query_fingerprint_stays_with_query_and_reset_clears_controls(feature_store, monkeypatch):
+    import streamlit as st
+    from streamlit.testing.v1 import AppTest
+    import music_genome.dataset as dataset
+    from music_genome.settings import ROOT
+
+    store, catalog = feature_store
+    st.cache_resource.clear()
+    monkeypatch.setattr(dataset, "load_manifest", lambda: catalog)
+    monkeypatch.setattr(hc, "HandcraftedStore", lambda tracks: store)
+    app = AppTest.from_file(str(ROOT / "app_streamlit.py"))
+    app.session_state["main_tab"] = "Querying / Exploring"
+    app.session_state["representation_tab"] = "Handcrafted"
+    app.run(timeout=30)
+    assert not app.exception
+    app.selectbox(key="hc_song").select(catalog[0].track_id)
+    next(button for button in app.button if button.label == "Find similar").click().run()
+    assert not app.exception
+    assert "**Query fingerprint**" in [item.value for item in app.markdown]
+    app.session_state["hc_view"]["selected_id"] = catalog[1].track_id
+    app.run()
+    assert app.session_state["hc_view"]["query"]["value"] == catalog[0].track_id
+    assert "**Selected song fingerprint**" in [item.value for item in app.markdown]
+    assert any(catalog[0].label in item.value for item in app.caption)
+    app.slider(key="hc_w_rhythm").set_value(3.0)
+    next(button for button in app.button if button.label == "Apply weights").click().run()
+    assert app.session_state["hc_view"]["weights"]["rhythm"] == 3
+    app.button(key="hc_reset").click().run()
+    assert not app.exception and app.session_state["hc_view"]["query"] is None
+    assert app.slider(key="hc_w_rhythm").value == 1
+    assert app.session_state["hc_view"]["weights"]["rhythm"] == 1
+    assert "**Query fingerprint**" not in [item.value for item in app.markdown]
+    st.cache_resource.clear()

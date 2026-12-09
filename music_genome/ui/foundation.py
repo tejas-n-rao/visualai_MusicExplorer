@@ -153,8 +153,6 @@ def render(explorer, dataset_status):
                             if any(getattr(track, field) for track in explorer.tracks)]
         groups = available_groups or ["Genre"]
         group = st.selectbox("Tag group", groups, index=groups.index(state["tag_group"]) if state["tag_group"] in groups else 0)
-        if len(available_groups) < len(TAG_GROUPS):
-            st.caption("Only tag types supplied by this dataset are available.")
         tags = {value: label for label, value in explorer.tag_choices(group)}
         state["tag_group"] = group
         state["tag"] = st.selectbox("Tag", list(tags), format_func=tags.get, key=f"tag_{group}",
@@ -193,7 +191,6 @@ def render(explorer, dataset_status):
         previous.button("← Previous", disabled=grid.page <= 1, on_click=change_page, args=(-1,), width="stretch")
         count.caption(f"{grid.total:,} tracks · {len(grid.cells)} on this page · Page {grid.page} of {grid.pages}")
         following.button("Next →", disabled=grid.page >= grid.pages, on_click=change_page, args=(1,), width="stretch")
-        st.caption("Click a tile to play or pause. Use ■ on that tile to stop and rewind.")
         comparison = explorer.comparison(state)
         if comparison:
             first, second = st.columns(2)
@@ -217,7 +214,6 @@ def render(explorer, dataset_status):
     with side, st.container(key="similarity_panel"):
         st.subheader("Similarity")
         st.caption(f"{state['model']} · cosine similarity")
-        st.caption("Raw cosine scores are not confidence percentages; scales differ by model.")
         query = state["query"]
         if query:
             reference = explorer.lookup[query["value"]].label if query["kind"] == "example" else (
@@ -230,6 +226,7 @@ def render(explorer, dataset_status):
                          column_config={"Song": st.column_config.TextColumn(width=115),
                                         "Cosine": st.column_config.NumberColumn(width=75, format="%.3f")})
             with st.expander("About these scores"):
+                st.caption("Raw cosine scores are not confidence percentages; scales differ by model.")
                 baseline = explorer.score_baseline(state["model"])
                 if baseline:
                     st.write(f"Different library tracks: median cosine {baseline['median']:.3f}; "
@@ -239,8 +236,8 @@ def render(explorer, dataset_status):
                 if state["model"] == "MERT":
                     st.caption("These mean-pooled MERT features share a strong common direction, "
                                "which raises cosines even for different recordings.")
-        else:
-            st.caption("Search above to compare songs." if not query else "No matches within these filters.")
+        elif query:
+            st.caption("No matches within these filters.")
         st.divider()
         st.markdown("**Selected song**")
         if state["selected_id"] in explorer.lookup:
@@ -252,5 +249,3 @@ def render(explorer, dataset_status):
             st.button("Find neighbours", on_click=query_selected, width="stretch")
             with st.expander("Track details"):
                 st.json(details)
-        else:
-            st.caption("Select a tile to inspect and listen.")
