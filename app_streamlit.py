@@ -8,14 +8,20 @@ from music_genome.dataset import load_manifest
 from music_genome.explorer import Explorer
 from music_genome.settings import DATA
 from music_genome.tile_player import render_playback_guard
-from music_genome.ui import atlas, eda, foundation, handcrafted, spectrogram
+from music_genome.ui import atlas, eda, foundation, handcrafted, spectrogram, workspace
 
-st.set_page_config(page_title="Music Genome", page_icon="♫", layout="wide")
+st.set_page_config(page_title="Music Genome", page_icon="♫", layout="wide", initial_sidebar_state="collapsed")
 st.markdown("""<style>
-    .block-container { max-width: 1500px; padding-top: 1.5rem; }
+    .block-container { max-width: none; padding: 1.5rem 2.5rem; }
+    [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] { display: none; }
+    html:fullscreen { background: #101824; overflow: auto; }
+    html:fullscreen [data-testid="stHeader"] { display: none; }
+    html:fullscreen .block-container { padding: 24px; }
+    .st-key-explorer_workspace [data-testid="stExpander"] { border-radius: 12px; background: #142133; }
+    .st-key-explorer_workspace [data-testid="stExpander"] summary { font-weight: 600; }
     h1 { letter-spacing: -.04em; }
-    .st-key-search_bar { background: #1c2b3d; border-radius: 12px; }
-    .st-key-similarity_panel { position: sticky; top: 4rem; }
+    .st-key-search_bar, .st-key-hc_search_bar, .st-key-sp_search_bar { background: #1c2b3d; border-radius: 12px; }
+    .st-key-similarity_panel, .st-key-sp_similarity_panel { position: sticky; top: 4rem; }
 </style>""", unsafe_allow_html=True)
 
 
@@ -41,7 +47,7 @@ except ValueError as exc:
     st.stop()
 
 try:
-    status = json.loads((DATA / "preparation_report.json").read_text())
+    status = json.loads((DATA / "preparation_report.json").read_text(encoding="utf-8"))
     if status.get("dataset") != explorer.tracks[0].source_dataset:
         status = {}
 except (OSError, ValueError):
@@ -56,9 +62,10 @@ st.caption(f"{explorer.tracks[0].source_dataset} · {count:,} usable songs · {d
 querying, embedding_map, embedding_eda = st.tabs(
     ["Querying / Exploring", "Embedding Atlas", "Embedding EDA"], key="main_tab", on_change="rerun")
 if querying.open:
-    with querying:
-        learned, acoustic, vision = st.tabs(
-            ["Foundation models", "Handcrafted", "Spectrogram"], key="representation_tab", on_change="rerun")
+    with querying, st.container(key="explorer_workspace"):
+        workspace.toolbar()
+        vision, learned, acoustic = st.tabs(
+            ["Spectrogram", "Foundation models", "Handcrafted"], key="representation_tab", on_change="rerun")
         if learned.open:
             with learned:
                 activate("query/foundation")

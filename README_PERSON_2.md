@@ -91,7 +91,7 @@ The full reference matrix has shape **[7,988, 115]**. Representation files separ
 
 The 115 columns are not a learned embedding and do not represent class probabilities. Library queries reuse the reference row. Uploaded queries are measured with the same extractor and transformed with the same frozen medians/means/stds; no per-query scaler is fitted. Query and selected-result fingerprints stay separate.
 
-For group `g`, the query metric is `sqrt(mean((z_g - q_g)^2)) / s_g`, multiplied by its normalised weight and summed over groups. Calibration prevents a group winning merely because it contains more descriptors. The Atlas view instead projects the same standardised matrix with Euclidean distance across columns; it does not apply sidebar query weights.
+For group `g`, the query metric is `sqrt(mean((z_g - q_g)^2)) / s_g`, multiplied by its normalised weight and summed over groups. Calibration prevents a group winning merely because it contains more descriptors. The Atlas view instead projects the same standardised matrix with Euclidean distance across columns; it does not apply query-panel weights.
 
 ## Similarity
 
@@ -149,9 +149,9 @@ The original Person 2 implementation was written with help from Claude (Anthropi
 
 All **7,988 usable FMA Small songs** have 115 handcrafted descriptors, with **zero extraction failures**. Four CPU workers took **523.23 s** in this local run. Original audio and CLAP/MERT caches were preserved. The shared manifest still records 8,000 downloaded originals and its 12 existing exclusions.
 
-In **Embedding Atlas**, choose **CLAP** or **Handcrafted**, then UMAP or t-SNE. Points start coloured by the source top-level genre. Handcrafted Atlas reads the same frozen standardised features used by this prong. Its map uses Euclidean distance across all descriptors; the weighted calibrated group distance remains the query metric in the Handcrafted subtab. Query weights do not alter the map. The handcrafted UMAP and t-SNE layouts took 26.69 s and 15.41 s respectively and are cached by representation and source identity.
+In **Embedding Atlas**, choose **Handcrafted** (alongside CLAP, MERT and spectrogram spaces), then UMAP or t-SNE. Points start coloured by the source top-level genre. Handcrafted Atlas reads the same frozen standardised features used by this prong. Its map uses Euclidean distance across all descriptors; the weighted calibrated group distance remains the query metric in the Handcrafted subtab. Query weights do not alter the map. The handcrafted UMAP and t-SNE layouts took 26.69 s and 15.41 s respectively and are cached by representation and source identity.
 
-## Sidebar controls
+## Workspace controls
 
 The UI keeps explanations under **How these controls work** and in tooltips.
 

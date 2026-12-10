@@ -11,15 +11,43 @@ def normalise(vectors):
     return array / norms
 
 
-def rank(matrix, query, track_ids, k, exclude_id=None, allowed_ids=None):
-    """Return stable (track ID, score) pairs, highest similarity first."""
+def csls_offsets(matrix, neighbours=10, block=512):
+    """Each row's mean cosine to its nearest corpus neighbours (self excluded), for CSLS.
+
+    A corpus smaller than neighbours + 1 uses every other row instead.
+    """
+    matrix = normalise(matrix)
+    neighbours = min(int(neighbours), len(matrix) - 1)
+    if neighbours < 1:
+        raise ValueError("CSLS needs at least two tracks and one neighbour.")
+    offsets = np.empty(len(matrix), dtype=np.float32)
+    for start in range(0, len(matrix), block):
+        scores = matrix[start:start + block] @ matrix.T
+        scores[np.arange(len(scores)), np.arange(start, start + len(scores))] = -np.inf
+        top = np.partition(scores, -neighbours, axis=1)[:, -neighbours:]
+        offsets[start:start + block] = top.mean(axis=1)
+    return offsets
+
+
+def rank(matrix, query, track_ids, k, exclude_id=None, allowed_ids=None, offsets=None):
+    """Return stable (track ID, cosine) pairs, highest similarity first.
+
+    With per-row CSLS offsets the order follows 2*cos - offset (hub-corrected), while the
+    reported score stays the raw cosine so it keeps its meaning across spaces.
+    """
     matrix, query = normalise(matrix), normalise(query).reshape(-1)
     if matrix.ndim != 2 or matrix.shape != (len(track_ids), len(query)):
         raise ValueError("Query dimensions or track IDs do not match the feature cache.")
     if k < 1:
         raise ValueError("K must be positive.")
     scores = np.clip(matrix @ query, -1, 1)
-    indices = np.argsort(-scores, kind="stable")
+    order = scores
+    if offsets is not None:
+        offsets = np.asarray(offsets, dtype=np.float32)
+        if offsets.shape != scores.shape:
+            raise ValueError("CSLS offsets do not match the feature cache.")
+        order = 2 * scores - offsets
+    indices = np.argsort(-order, kind="stable")
     return [(track_ids[i], float(scores[i])) for i in indices
             if track_ids[i] != exclude_id and
             (allowed_ids is None or track_ids[i] in allowed_ids)][:k]

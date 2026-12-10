@@ -1,0 +1,20 @@
+/* Padding adds a gap above/below the dot and a small rightward offset.
+   Atlas measures it, keeping its own edge flipping and viewport clamping. */
+.embedding-atlas-root:has(> .p-2.border img[src*="/thumbnail/"]) {
+  padding: 12px 12px 12px 36px;
+}
+/* Fade only the picture and card surface; text and audio controls stay readable. */
+.embedding-atlas-root > .p-2.border:has(img[src*="/thumbnail/"]) {
+  background: rgb(255 255 255 / 32%) !important;
+  backdrop-filter: none !important;
+}
+.embedding-atlas-root > .p-2.border.dark:has(img[src*="/thumbnail/"]) {
+  background: rgb(16 24 36 / 36%) !important;
+}
+/* Reserve image space before loading so the popup's measured anchor stays correct. */
+.embedding-atlas-root > .p-2.border img[src*="/thumbnail/"] {
+  width: 176px;
+  height: 176px;
+  object-fit: contain;
+  opacity: .55;
+}

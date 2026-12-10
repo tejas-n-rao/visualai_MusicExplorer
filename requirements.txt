@@ -17,4 +17,5 @@ websockets>=13,<16
 umap-learn>=0.6,<0.7
 scikit-learn>=1.6,<2
 duckdb>=1.5,<3
-
+scikit-image>=0.24,<1
+matplotlib>=3.8,<4

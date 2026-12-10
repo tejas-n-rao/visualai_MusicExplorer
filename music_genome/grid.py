@@ -129,8 +129,13 @@ class GridPage:
 
 
 def render_grid(tracks, ids, columns=4, layout="Raster", page=1, page_size=16,
-                selected_id=None, matches=None, show_path=False, show_scores=True, tile_controls=False):
-    """All orderings and interfaces use this renderer and its click map."""
+                selected_id=None, matches=None, show_path=False, show_scores=True, tile_controls=False,
+                card=None):
+    """All orderings and interfaces use this renderer and its click map.
+
+    `card` lets a prong supply its own square tile (same signature as metadata_card).
+    """
+    card = card or metadata_card
     if not 1 <= columns <= 8 or not 1 <= page_size <= 64:
         raise ValueError("Use 1–8 columns and 1–64 tracks per page.")
     pages = max(1, math.ceil(len(ids) / page_size))
@@ -143,9 +148,9 @@ def render_grid(tracks, ids, columns=4, layout="Raster", page=1, page_size=16,
     cells = {}
     for track_id, (row, col) in zip(visible, scanning_cells(len(visible), columns, layout)):
         rank_value, score = ranks.get(track_id, (None, None))
-        card = metadata_card(lookup[track_id], rank_value if show_scores else None, score,
-                             track_id == selected_id, track_id in ranks, tile_controls=tile_controls)
-        canvas.paste(card, (GAP + col * PITCH, GAP + row * PITCH))
+        tile = card(lookup[track_id], rank_value if show_scores else None, score,
+                    track_id == selected_id, track_id in ranks, tile_controls=tile_controls)
+        canvas.paste(tile, (GAP + col * PITCH, GAP + row * PITCH))
         cells[row, col] = track_id
     if show_path and cells:
         # Trace the placement sequence in the cards' free space; keep hit testing unchanged.

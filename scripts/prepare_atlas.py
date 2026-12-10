@@ -1,4 +1,4 @@
-"""Prepare CLAP/Handcrafted UMAP and t-SNE layouts without starting Streamlit."""
+"""Prepare reference UMAP and t-SNE layouts for every registered representation."""
 import argparse
 import sys
 import time

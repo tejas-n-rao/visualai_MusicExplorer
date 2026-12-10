@@ -8,6 +8,7 @@ from .features import load_features
 from .grid import ordered_ids, render_grid
 from .similarity import rank, score_baseline
 from .playback import query_preview
+from .spectro import store as spectro_store
 
 
 def initial_state():
@@ -37,10 +38,31 @@ class Explorer:
         """All interfaces resolve the active reference through this adapter."""
         return query_preview(query, self.lookup)
 
+    def feature_store(self, model):
+        """Load one feature space; spectrogram spaces may cover a subset of valid IDs."""
+        if model not in self.features:
+            loader = spectro_store.load_features if model in spectro_store.REPRESENTATIONS else load_features
+            self.features[model] = loader(model, self.tracks)
+        return self.features[model]
+
+    def encoder(self, model):
+        """Corpus and query vectors come from the same adapter for each space."""
+        if model not in self.encoders:
+            self.encoders[model] = (spectro_store.SpectrogramEncoder(model)
+                                    if model in spectro_store.REPRESENTATIONS else AudioEncoder(model))
+        return self.encoders[model]
+
+    def card(self, model):
+        """Person 3 tiles show the active spectrogram; other spaces keep metadata cards."""
+        if model not in spectro_store.REPRESENTATIONS:
+            return None
+        from .spectro.display import card_renderer
+        transform = spectro_store.split(model)[0]
+        return card_renderer(transform, spectro_store.load_images(transform, self.tracks))
+
     def score_baseline(self, model):
         """Keep descriptive score context specific to the active feature space."""
-        if model not in self.features:
-            self.features[model] = load_features(model, self.tracks)
+        self.feature_store(model)
         if model not in self.score_baselines:
             self.score_baselines[model] = score_baseline(self.features[model][0])
         return self.score_baselines[model]
@@ -59,9 +81,8 @@ class Explorer:
 
     def retrieve(self, model, query):
         """Load reference caches first; only new text/audio queries load a model."""
-        if model not in self.features:
-            self.features[model] = load_features(model, self.tracks)
-        matrix, config = self.features[model]
+        matrix, config = self.feature_store(model)
+        ids = config.get("track_ids", self.ids)
         kind, value = query["kind"], query["value"]
         if kind == "text" and model != "CLAP":
             raise ValueError("Text search is available with CLAP only. Reset the query to use MERT.")
@@ -72,18 +93,18 @@ class Explorer:
         if kind == "example":
             if value not in self.lookup:
                 raise ValueError("Select an available track first.")
-            vector = matrix[self.ids.index(value)]
+            if value not in ids:
+                raise ValueError(f"This track has no {model} features (extraction failed); choose another.")
+            vector = matrix[ids.index(value)]
             excluded = value
         elif kind in ("text", "audio"):
-            if model not in self.encoders:
-                self.encoders[model] = AudioEncoder(model)
-            encoder = self.encoders[model]
+            encoder = self.encoder(model)
             if any(encoder.config[key] != config[key] for key in encoder.config):
                 raise ValueError("Query encoder differs from the feature cache. Extract features again.")
             vector = encoder.encode_text(value) if kind == "text" else encoder.encode_audio(value)
         else:
             raise ValueError(f"Unknown query type: {kind}")
-        matches = rank(matrix, vector, self.ids, len(self.ids), exclude_id=excluded)
+        matches = rank(matrix, vector, ids, len(ids), exclude_id=excluded, offsets=config.get("csls_offsets"))
         # Bound query history so uploaded queries do not grow memory indefinitely.
         if len(self.results) >= 32:
             self.results.pop(next(iter(self.results)))
@@ -129,7 +150,8 @@ class Explorer:
         grid = render_grid(self.tracks, ids, int(state["columns"]), state["layout"],
                            int(state["page"]), page_size=int(state["page_size"]),
                            selected_id=state["selected_id"], matches=matches, show_path=state["show_path"],
-                           show_scores=state.get("show_scores", True), tile_controls=state.get("tile_controls", False))
+                           show_scores=state.get("show_scores", True), tile_controls=state.get("tile_controls", False),
+                           card=self.card(state["model"]))
         query_label = state["query"]["kind"] if state["query"] else "none"
         summary = (f"{len(self.tracks)} tracks · {len(grid.cells)} visible / {grid.total} shown · page {grid.page}/{grid.pages} · "
                    f"{state['model']} / cosine · query: {query_label} · "

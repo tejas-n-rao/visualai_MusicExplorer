@@ -3,12 +3,13 @@ export default function(component) {
   const root = parentElement.querySelector('.music-grid');
   const error = parentElement.querySelector('.playback-error');
   const controller = player();
+  root.classList.toggle('hover-overlay', Boolean(data.hover_overlay));
   const visible = new Set(data.tiles.map(tile => tile.track_id));
   controller.sync('collection', visible, data.epoch);
   const image = document.createElement('img');
   image.className = 'grid-image'; image.src = data.image;
   image.width = data.width; image.height = data.height;
-  image.alt = 'Music metadata canvas. Select a tile to listen.';
+  image.alt = data.hover_overlay ? 'Spectrogram grid. Focus or hover a tile for song and playback controls.' : 'Music metadata canvas. Select a tile to listen.';
   root.replaceChildren(image);
   const controls = [];
 
@@ -25,6 +26,12 @@ export default function(component) {
     const stop = document.createElement('button'); stop.className = 'stop'; stop.type = 'button'; stop.textContent = '■';
     stop.setAttribute('aria-label', `Stop ${tile.title}`); stop.title = 'Stop and return to the start';
     const clock = document.createElement('span'); clock.className = 'tile-time';
+    if (data.hover_overlay) {
+      const metadata = document.createElement('div'); metadata.className = 'tile-overlay-label';
+      const title = document.createElement('strong'); title.textContent = tile.title;
+      const artist = document.createElement('span'); artist.textContent = tile.artist || 'Artist unavailable';
+      metadata.append(title, artist); area.append(metadata);
+    }
     const toggle = () => {
       if (!tile.audio_url) return;
       controller.toggle(tile, 'collection');

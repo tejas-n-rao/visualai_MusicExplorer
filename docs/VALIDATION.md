@@ -17,3 +17,47 @@ Full handcrafted extraction completed for all **7,988 reference songs**, with no
 Chromium passed library and uploaded query fingerprints, retaining the query fingerprint while selecting a result, shared query/tile audio playback, filter/layout persistence, retrieving an uploaded source excerpt, and reset. The representation explorer passed CLAP and Handcrafted switching with UMAP and t-SNE: correct clicked-point thumbnail/audio IDs and play/pause/resume, with zero page errors.
 
 Reproduce with `scripts/handcrafted.py validate`, `scripts/check_handcrafted.py` and `scripts/check_atlas.py`. Local evidence is in `cache/fma_small/handcrafted_v1/validation.json`, `handcrafted_browser_validation.json` and `atlas_validation.json`. Generated screenshots are `docs/images/handcrafted_query.png` and `handcrafted_atlas.png`.
+
+## Person 3 integration
+
+The Person 3 review branch integrates the updated shared UI from local `main`. The combined suite passed **116 tests**, with **one native Tk test skipped** on this machine. The pre-integration shared UI suite passed 102 tests. `pip check` passed after installing Person 3's declared `scikit-image` and `matplotlib` dependencies and refreshing the local lock snapshot.
+
+A before/after inventory verified all 8,045 source-data files and 24,173 existing cache files were retained. The catalog, CLAP/MERT matrices and handcrafted matrices retained their hashes. No data or cache paths are tracked by the fetched Person 3 branch. Its generated full spectrogram caches are not transferred by Git; the local UI reports missing caches until they are extracted.
+
+Atlas browser checks now verify automatic top-level genre selection in all four CLAP/Handcrafted UMAP/t-SNE maps, plus correct clicked-point media and playback. All source genre tags remain available in the point metadata.
+
+The live combined Person 3 branch also passed all four genre-coloured Atlas maps and all eight handcrafted browser checks (library/upload fingerprints, query retention, playback, source retrieval and reset), with no page errors. Browser screenshots were refreshed on that branch.
+
+## Full local spectrogram extraction and initial STFT UI
+
+All 7,988 catalog songs were attempted on the local Mac, with four CPU workers and **291.82 s** elapsed. Each of STFT/Mel/CQT has 7,987 cached images; all six HOG/LBP stores contain the same 7,987 IDs. `fma_072059` was rejected by the unchanged near-silence threshold, recorded in `spectrogram/failures.jsonl`, and retained in the original audio/catalog. The generated cache including checkpoints occupies **1.702 GiB**.
+
+`scripts/fma.py spectro-validate` passed image coverage, shape/orientation contract, finite unit vectors, ID alignment, stored CSLS offsets and eighteen first/middle/last re-encoding checks (all source cosines >0.9999). Source-data inventory and the existing catalog/CLAP/MERT/handcrafted hashes remained unchanged.
+
+The Streamlit Spectrogram subtab now defaults to STFT + HOG inside the shared main shell. The automated suite passed **117 tests, one native Tk skip**. A real Chromium check passed STFT/Mel/CQT thumbnail-pixel matching, tile playback, library/upload query previews, layout/filter retention, reference retention during result selection, uploaded-source retrieval, CSV export, upload replacement refreshing its plot, and reset returning to STFT while stopping playback. There were no browser page errors.
+
+Evidence: `cache/fma_small/spectrogram/benchmark.json`, `validation.json`, `browser_validation.json`, and `docs/images/stft_explorer.png`. Reproduce through `spectro-extract --workers 4`, `spectro-validate`, `serve`, and `spectro-browser` in the shared FMA runner.
+
+## Direct tensor and PCA descriptors
+
+The current Spectrogram default is **STFT + PCA (95% variance)**. STFT/Mel/CQT now each offer HOG, LBP, pooled pixels and PCA: twelve spaces with 7,987 valid reference rows each. Pixels average 4 × 4 blocks into a 2,048-value vector. PCA uses the complete 32,768-value canonical image; its frozen reference models retain 743 STFT, 1,882 Mel and 1,803 CQT components, explaining 95.0028%, 95.0017% and 95.0008% of centred reference variance respectively. This measures variance before final L2 normalisation, not perceptual retrieval accuracy.
+
+`spectro-validate` passed all twelve spaces, including model/feature checksums, reference fit IDs, input dimensions, variance thresholds, image coverage, finite unit vectors, CSLS offsets and **36 first/middle/last source re-encoding checks**. The automated suite passed **121 tests, with one native Tk test skipped**; `pip check` passed. Tests also measure PCA reconstruction variance and prevent query-time refitting. The original six-space research figures were not recomputed for the new descriptors.
+
+All **twelve live Chromium checks passed**, with no page errors: PCA default, all four descriptor choices, three transform thumbnails, exact visible library/upload query-image pixels, query retention during result selection, tile and reference playback, layout/filter retention, PCA uploaded-source retrieval and CSV export, replacement upload, and reset clearing the picture and stopping playback. The replacement check waits for the new source tile before playing it; the query picture renders before the result grid. Evidence is in `cache/fma_small/spectrogram/browser_validation.json` and [the current query screenshot](images/stft_pca_query.png). Reproduce with `scripts/fma.py spectro-browser` against the running shared app.
+
+An independent preservation check found no changes to all **8,045 source-data files**, **21 existing catalog/feature/image cache hashes**, or the user's `ideas.md`. The feature-only extraction reuses numerical images without rewriting audio, image arrays or HOG/LBP arrays. See [Person 3's README](../README_PERSON_3.md) for structure, attribution and reproduction commands.
+
+## Panel workspace, hover tiles and extended Atlas
+
+The current suite passes **124 tests, one native Tk skip**, with no broken package requirements. Spectrogram is the default querying subtab. Live Chromium checks passed fullscreen entry/exit, real dropdown selection of Spiral outward, independently open panels, collapsed query/representation state retention and the absence of a slide-out sidebar in all three explorers. Spectrogram controls passed hover visibility, hiding without hover/focus, keyboard-focus visibility and keyboard pause. Fullscreen includes the document because Streamlit renders dropdowns in body portals; restricting fullscreen to a nested panel would hide those menus.
+
+All **thirty default projection caches** (fifteen representations × two methods) loaded with validated vector hashes, aligned IDs and matching settings. Twelve live Atlas maps passed genre colours, real dot selection, correct thumbnail/audio IDs and play/pause/resume: CLAP, MERT, Handcrafted and STFT/Mel/CQT PCA, each with UMAP and t-SNE. Spectrogram point thumbnails also matched their numerical transform's display pixels exactly. The other HOG/LBP/pixel layouts passed cache validation through the same source/projection pipeline; this browser run did not individually click all thirty maps.
+
+The twelve spectrogram query/browser checks and eight handcrafted checks also passed after the panel changes, including both input sources and uploaded-source retrieval. A final preservation check verified all 8,045 source files and the same 21 pre-existing catalog/feature/image hashes. No feature extraction or PCA refitting was needed for the UI/map changes.
+
+Evidence: `cache/fma_small/workspace_validation.json`, `atlas_validation.json`, `handcrafted_browser_validation.json` and `spectrogram/browser_validation.json`. Run `scripts/check_workspace.py`, `scripts/check_atlas.py --representations CLAP MERT Handcrafted stft_pca mel_pca cqt_pca`, `scripts/check_handcrafted.py` and `scripts/fma.py spectro-browser` against the shared server. Screenshots are in [the image guide](images/README.md).
+
+## Translucent Atlas previews
+
+The preview-style follow-up passed four live maps: CLAP and STFT PCA in UMAP and t-SNE. Browser checks verify thumbnail opacity 0.55, opaque parent controls, measured preview padding and that the selected dot lies outside the visible card with a four-pixel clearance. Point IDs, transform pixels, genre colours and play/pause/resume checks still pass, with no page errors. Explicit 176 × 176 display dimensions reserve the image space before loading, so late image decoding cannot expand the card over its anchor. The current `atlas_validation.json` and CLAP/STFT PCA screenshots record this focused run.

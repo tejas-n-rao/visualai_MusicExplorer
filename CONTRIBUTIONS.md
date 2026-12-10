@@ -8,7 +8,7 @@ This map distinguishes original implementations from later integration; a shared
 
 The inventory includes the Person 3 branch so its contribution is visible before it is integrated into `main`. It does not imply that every listed file already exists on every branch. Audio, model weights and generated feature caches are deliberately excluded.
 
-Individual guides: [Person 1](README_PERSON_1.md), [Person 2](README_PERSON_2.md), and `docs/SPECTROGRAM.md` on Person 3's branch. Shared setup: [README](README.md).
+Individual guides: [Person 1](README_PERSON_1.md), [Person 2](README_PERSON_2.md), and [Person 3](README_PERSON_3.md). Shared setup: [README](README.md).
 
 ## Person 1 — Tejas Rao
 
@@ -156,7 +156,7 @@ Individual guides: [Person 1](README_PERSON_1.md), [Person 2](README_PERSON_2.md
 | `detailed_divisions/Music_Genome_Person_1_Foundation_Models_Requirements_Revised.md` | Provided brief/specification; integration edits are maintained by Person 1. |
 | `detailed_divisions/Music_Genome_Person_2_Handcrafted_Features_Requirements_Revised.md` | Provided brief/specification; integration edits are maintained by Person 1. |
 | `detailed_divisions/Music_Genome_Person_3_Spectrogram_Vision_Requirements_Revised.md` | Provided brief/specification; integration edits are maintained by Person 1. |
-| `ideas.md` | Provided brief/specification; integration edits are maintained by Person 1. |
+| `ideas.md` | User-curated planning notes; left untouched by integration. |
 
 ## Shared-file details
 
@@ -174,3 +174,33 @@ Individual guides: [Person 1](README_PERSON_1.md), [Person 2](README_PERSON_2.md
 Person 1's later edits in Person 2's files add atomic/resumable parallel full-catalog extraction, cache validation, content-cached upload features, separate query/result fingerprints, control explanations, reset behaviour and regression tests. `scripts/check_handcrafted.py` is a Person 1 integration check.
 
 AI assistance is disclosed in the individual guides. Perceptual evaluation, reports and showcase submissions remain each person's responsibility; implementation checks and another contributor's reported research results must not be presented as one's own study.
+
+## STFT UI integration follow-up
+
+Person 1 integration on the Person 3 branch sets STFT + HOG as the shared Streamlit subtab default, aligns `music_genome/ui/spectrogram.py` and `app_streamlit.py` with the main UI, preserves safe query-upload replacement/reset behaviour, and adds `scripts/validate_spectrograms.py` and `scripts/check_spectrogram_ui.py`. `music_genome/runner.py` exposes these checks as `spectro-validate` and `spectro-browser`. The original transforms, HOG/LBP descriptors, CSLS policy and cache schema remain Person 3's implementation.
+
+## Query pictures and tensor/PCA descriptors
+
+The current Person 3 branch adds a visible query spectrogram for library and uploaded audio, direct pooled-intensity vectors, and reference-fitted PCA of full 128×256 tensors. These are shared integration additions (Tejas/Codex) built on Vedant's numerical transforms, cache adapters and shared ranking interface.
+
+| Files | Addition |
+| --- | --- |
+| `music_genome/spectro/pca.py` | Adaptive reference-only PCA fitting and frozen query projection |
+| `music_genome/spectro/descriptors.py` | 2,048-value pooled pixels and learned PCA options beside the original HOG/LBP |
+| `music_genome/spectro/store.py` | Versioned fitted model, variance metadata and model-checksum validation |
+| `extract_spectrograms.py` | Build selected descriptor spaces from cached images without touching existing feature arrays |
+| `music_genome/ui/spectrogram.py` | Persistent, separate query picture and descriptor dropdown |
+| `scripts/validate_spectrograms.py`, `scripts/check_spectrogram_ui.py` | PCA/corpus invariants and real query-picture/playback checks |
+| `scripts/spectro_analysis.py` | Frozen PCA projection for perturbed queries |
+| `tests/test_spectrogram.py`, `tests/test_interfaces.py` | Reconstruction variance, frozen model, direct intensities and UI retention checks |
+| `README_PERSON_3.md`, `README.md` | Individual guide and explicit Person 3 file contribution table |
+
+See [README_PERSON_3.md](README_PERSON_3.md) for the complete original-versus-integration breakdown. The earlier six-space study is preserved as Person 3's reported work and is not claimed as evaluation of the new representations.
+
+## Panel workspace and extended Atlas integration
+
+Tejas/Codex shared integration adds `music_genome/ui/workspace.py`, `music_genome/ui/fullscreen.js` and `scripts/check_workspace.py`. The three querying views now reuse these panel controls, query collapse and fullscreen; `app_streamlit.py` puts Spectrogram first. Image-only spectrogram cards remain in Person 3's display module, while hover/focus metadata and playback use the existing shared tile component.
+
+`music_genome/atlas_sources.py`, `projections.py`, `atlas_media.py`, `ui/atlas.py`, `scripts/prepare_atlas.py`, `scripts/check_atlas.py` and Atlas/interface tests extend the common map pipeline to MERT and all spectrogram descriptors. This is shared UI/map integration over each person's existing feature extractor, not new authorship of those representations.
+
+`music_genome/atlas_component.py` and `music_genome/atlas_assets/preview.css` are shared integration styling for translucent, offset point previews. They reuse the official Atlas component and its placement logic across every representation, leaving feature tensors and source thumbnails unchanged.

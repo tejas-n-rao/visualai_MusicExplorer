@@ -20,8 +20,8 @@ def component():
     return st.components.v2.component(
         "music_genome.tile_player",
         html='<div class="music-grid"></div><p class="playback-error" role="status"></p>',
-        css=(ASSETS / "player.css").read_text(),
-        js=(ASSETS / "playback.js").read_text() + (ASSETS / "player.js").read_text(),
+        css=(ASSETS / "player.css").read_text(encoding="utf-8"),
+        js=(ASSETS / "playback.js").read_text(encoding="utf-8") + (ASSETS / "player.js").read_text(encoding="utf-8"),
     )
 
 
@@ -31,8 +31,8 @@ def query_component():
     return st.components.v2.component(
         "music_genome.query_preview",
         html='<div class="music-grid"></div><p class="playback-error" role="status"></p>',
-        css=(ASSETS / "player.css").read_text(),
-        js=(ASSETS / "playback.js").read_text() + (ASSETS / "query.js").read_text(),
+        css=(ASSETS / "player.css").read_text(encoding="utf-8"),
+        js=(ASSETS / "playback.js").read_text(encoding="utf-8") + (ASSETS / "query.js").read_text(encoding="utf-8"),
     )
 
 
@@ -87,7 +87,7 @@ def canvas_data(grid, lookup, selected_id, resolve_audio=audio_url):
             "tiles": tiles, "selected_id": selected_id}
 
 
-def render_canvas(grid, explorer, state, key, on_select=None):
+def render_canvas(grid, explorer, state, key, on_select=None, hover_overlay=False):
     """Selection updates Python; play, pause and stop stay inside the tile."""
     def select():
         track_id = st.session_state.get(key, {}).get("selected")
@@ -98,6 +98,7 @@ def render_canvas(grid, explorer, state, key, on_select=None):
                 st.session_state.view["selected_id"] = track_id
 
     data = canvas_data(grid, explorer.lookup, state["selected_id"])
+    data["hover_overlay"] = hover_overlay
     data["epoch"] = st.session_state.setdefault("_playback_epoch", uuid.uuid4().hex)
     return component()(key=key, data=data,
                        on_selected_change=select, height="content")
