@@ -1,18 +1,19 @@
 """Foundation-model querying view."""
 import tempfile
+import uuid
 from pathlib import Path
 
 import streamlit as st
 
 from music_genome.explorer import initial_state
 from music_genome.exports import collection_csv, grid_png
-from music_genome.settings import LAYOUTS, MODELS, ORDERS, TAG_GROUPS
+from music_genome.settings import MODELS
 from music_genome.tile_player import render_canvas, render_query_preview
+from .workspace import collection_controls, query_panel
 
 
 def render(explorer, dataset_status):
     """Person 1 entry point; preserve shared query, grid and playback adapters."""
-    downloaded = dataset_status.get("downloaded_tracks", len(explorer.tracks))
     # Retain query state, including when upgrading an already-open session.
     state = {**initial_state(), **st.session_state.get("view", {})}
     state.update(show_scores=False, tile_controls=True)
@@ -70,8 +71,14 @@ def render(explorer, dataset_status):
     elif query.get("kind") == "text":
         st.session_state.setdefault("description_input", query["value"])
 
-    # The main query inputs are above the collection, not buried in the sidebar.
-    with st.container(border=True, key="search_bar"):
+    def reset():
+        for key in [key for key in st.session_state if str(key).startswith("ui_")]:
+            del st.session_state[key]
+        st.session_state.view = initial_state()
+        st.session_state._playback_epoch = uuid.uuid4().hex
+
+    # Query inputs and reference playback can collapse together.
+    with query_panel("search_bar"):
         heading, model_column, k_column = st.columns([4, 1, 1])
         heading.markdown("### Find music")
         with model_column:
@@ -135,47 +142,7 @@ def render(explorer, dataset_status):
         except (ValueError, OSError, RuntimeError) as exc:
             st.info(f"Query preview unavailable: {exc}")
 
-    # Keep collection tools compact; experiments remain available on demand.
-    with st.sidebar:
-        st.header("Collection")
-        if dataset_status.get("excluded_tracks"):
-            with st.expander("Dataset status"):
-                st.caption(f"{downloaded:,} originals downloaded; {dataset_status['excluded_tracks']} excluded from this catalog.")
-                # Show useful reasons without internal decoder paths or tracebacks.
-                exclusions = [{"Track": row["track_id"], "Reason": "Licence unavailable" if "licence" in row["error"] else (
-                    "Silent audio" if "silent" in row["error"] else "Audio could not be decoded")}
-                    for row in dataset_status["exclusions"]]
-                st.dataframe(exclusions, hide_index=True, width="stretch")
-        old_filter = (state["metadata_filter"], state["tag_group"], state["tag"], state["page_size"])
-        state["metadata_filter"] = st.text_input("Filter metadata", value=state["metadata_filter"], placeholder="Artist, title or tags",
-                                                key="foundation_filter_metadata")
-        available_groups = [group for group, field in TAG_GROUPS.items()
-                            if any(getattr(track, field) for track in explorer.tracks)]
-        groups = available_groups or ["Genre"]
-        group = st.selectbox("Tag group", groups, index=groups.index(state["tag_group"]) if state["tag_group"] in groups else 0)
-        tags = {value: label for label, value in explorer.tag_choices(group)}
-        state["tag_group"] = group
-        state["tag"] = st.selectbox("Tag", list(tags), format_func=tags.get, key=f"tag_{group}",
-                                   index=list(tags).index(state["tag"]) if state["tag"] in tags else 0)
-        with st.expander("Grid layout", expanded=True):
-            orders = ORDERS if state["query"] else [order for order in ORDERS if order != "Similarity"]
-            if st.session_state.ui_order not in orders:
-                st.session_state.ui_order = "Original"
-            state["order"] = st.selectbox("Track ordering", orders, index=0, key="ui_order")
-            state["layout"] = st.selectbox("Grid traversal", LAYOUTS, index=LAYOUTS.index(state["layout"]))
-            state["columns"] = st.slider("Columns", 2, 6, int(state["columns"]))
-            state["page_size"] = st.select_slider("Tracks per page", options=[8, 16, 32, 64], value=state["page_size"])
-            st.button("Shuffle again", on_click=shuffle, width="stretch")
-        with st.expander("Layout experiments"):
-            state["compare"] = st.checkbox("Compare layouts", value=state["compare"])
-            state["compare_layout"] = st.selectbox("Second traversal", LAYOUTS, index=LAYOUTS.index(state["compare_layout"]))
-            state["show_path"] = st.checkbox("Show numbered scan path", value=state["show_path"])
-            state["seed"] = st.number_input("Random seed", value=None, step=1, key="ui_seed") or 0
-        if old_filter != (state["metadata_filter"], state["tag_group"], state["tag"], state["page_size"]):
-            state["page"] = 1
-        if st.button("Reset collection", width="stretch"):
-            st.session_state.clear()
-            st.rerun()
+    collection_controls(explorer, state, "ui_", reset, "Reset collection", shuffle=shuffle)
 
     try:
         grid, _, details, _ = explorer.build(state)

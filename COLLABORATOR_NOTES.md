@@ -54,3 +54,23 @@ Keep the query fingerprint distinct from the selected result. Use `HandcraftedSt
 `scripts/handcrafted.py extract --workers 4` now defaults to the full FMA catalog; use `validate` to check coverage, preprocessing and query fingerprints. Pass `--dataset fma_pilot` explicitly for the small pilot. Original audio and other representation caches must remain intact.
 
 Atlas offers CLAP and Handcrafted through `atlas_sources.load_representation`, the common projection/cache functions and the existing lazy point-media server. Handcrafted maps use the frozen standardised descriptors with Euclidean distance; the separate query view retains its weighted group distance. New representations must preserve source IDs, preprocessing provenance and separate cache identity. Use `scripts/prepare_atlas.py --representations CLAP Handcrafted` to prepare both, and keep extra explanations in tooltips or collapsed help.
+
+## Spectrogram UI and extraction
+
+Use the common Streamlit shell and shared grid/playback helpers for the Spectrogram subtab, starting with STFT + HOG. Do not introduce a separate Streamlit application or change the feature extractor when restyling controls. Full preparation uses `scripts/fma.py spectro-extract --workers 4`; validate with `spectro-validate`, then run `spectro-browser` against the live shared app. Preserve original audio and explicitly retain the near-silence exclusion in the extraction report. Query uploads must use distinct temporary paths so plot caches cannot show an older recording; replace an active query only after validation succeeds.
+
+## Query spectrograms and frozen PCA descriptors
+
+Keep the active query's spectrogram visible for both library and upload input, independently of the selected-result plot. Use the cached numerical image or the shared transform functions and preserve the existing query-reference player.
+
+The Descriptor dropdown includes direct 4×4-pooled pixels and PCA of the complete 128×256 tensor. PCA is fitted only on reference songs, with a separate saved mean/basis per transform and ≥95% explained variance before final L2 normalisation. Queries and perturbations reuse that model; never fit PCA on an upload or use the Atlas 2D projection as a retrieval descriptor. Use `--features-only --descriptors pixels pca` to extend existing images without touching audio or legacy descriptor arrays.
+
+Person 3's individual guide and file contribution table live in `README_PERSON_3.md` and are linked from the project README. Preserve the distinction between the original Person 3 implementation and later shared integration additions.
+
+## Shared panel workspace and extended Atlas
+
+Spectrogram is the first querying subtab. All three views must call `ui.workspace.query_panel` and `collection_controls`, rather than adding slide-out sidebars or separate ordering controls. Keep Collection, Grid layout and Layout experiments independently collapsible. Query pictures/fingerprints must also collapse without clearing query state or its reference player. Fullscreen uses the browser API on the document so Streamlit's portal menus remain usable; do not reparent Streamlit elements or implement a separate fullscreen app.
+
+Spectrogram cards now contain only their numerical image rendered for display. The shared tile component adds the song/artist and playback overlay on hover or keyboard focus, with visible controls on touch screens. Keep keyboard access and the one-player contract. Hover presentation must never change descriptor tensors, ranking or the shared hit map.
+
+Atlas offers CLAP, MERT, Handcrafted and all twelve spectrogram spaces through `atlas_sources.load_representation`. Extend this registry and the shared projection/media functions for future sources. Preserve subset IDs and fitted PCA identity. Spectrogram maps reuse the same transform's image-only thumbnail through a media callback; other spaces use metadata cards. `scripts/prepare_atlas.py` prepares all registered UMAP/t-SNE maps by default; set the FMA data/cache environment as in `docs/EMBEDDING_ATLAS.md`. `scripts/check_workspace.py` checks panels/fullscreen/collapse and `scripts/check_atlas.py --representations MERT stft_pca mel_pca cqt_pca` checks the new map/media paths.

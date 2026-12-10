@@ -1,7 +1,4 @@
-"""Person 3 offline extraction: feature images for STFT/Mel/CQT, then HOG and LBP caches.
-
-Run once per corpus (resumes from per-track checkpoints); the apps only read the caches.
-"""
+"""Extract spectrogram images and reusable retrieval descriptors; resume existing images."""
 import argparse
 import json
 import time
@@ -11,7 +8,8 @@ import numpy as np
 import psutil
 
 from music_genome.dataset import load_manifest
-from music_genome.spectro import descriptors, store, transforms
+from music_genome.similarity import normalise
+from music_genome.spectro import descriptors, pca, store, transforms
 
 
 def log_failure(rows, track_id, stage, error):
@@ -19,7 +17,7 @@ def log_failure(rows, track_id, stage, error):
 
 
 def compute(path):
-    """Worker: decode once and build the three feature images; errors come back as text."""
+    """Decode once and build all three feature images."""
     began = time.perf_counter()
     try:
         images, valid_s = transforms.feature_images(path)
@@ -28,21 +26,18 @@ def compute(path):
         return None, None, None, str(exc)
 
 
-def extract(rebuild=False, tracks=None, workers=1):
-    tracks = tracks if tracks is not None else load_manifest()
+def prepare_images(tracks, rebuild, workers):
+    """Resume image checkpoints before computing and publishing missing images."""
     journal = store.ImageJournal()
-    start, peak_rss = time.perf_counter(), psutil.Process().memory_info().rss
     images = {name: {} for name in transforms.TRANSFORMS}
-    valid, failures, resumed = {}, [], 0
-    timings = []
+    valid, failures, pending, timings = {}, [], [], []
+    resumed, peak_rss = 0, psutil.Process().memory_info().rss
 
     def keep(track, cached):
         for name in transforms.TRANSFORMS:
             images[name][track.track_id] = cached[0][name]
         valid[track.track_id] = cached[1]
 
-    # Stage 1a: reuse checkpoints; collect tracks that still need work.
-    pending = []
     for track in tracks:
         try:
             cached = None if rebuild else journal.load(track)
@@ -54,69 +49,95 @@ def extract(rebuild=False, tracks=None, workers=1):
         else:
             resumed += 1
             keep(track, cached)
-
-    # Stage 1b: one decode per track -> three uint8 feature images, checkpointed as they finish.
     pool = ProcessPoolExecutor(max_workers=workers) if workers > 1 else None
-    results = pool.map(compute, [t.audio_path for t in pending], chunksize=4) if pool else map(
-        compute, [t.audio_path for t in pending])
-    for index, (track, (found, valid_s, seconds, error)) in enumerate(zip(pending, results), 1):
-        if error:
-            log_failure(failures, track.track_id, "transform", error)
-        else:
-            journal.save(track, found, valid_s)
-            keep(track, (found, valid_s))
-            timings.append(seconds)
-        peak_rss = max(peak_rss, psutil.Process().memory_info().rss)
-        if len(pending) <= 50 or index % 200 == 0 or index == len(pending):
-            print(f"images {index}/{len(pending)} new · {resumed} resumed · {len(failures)} failed", flush=True)
-    if pool:
-        pool.shutdown()
-
-    # Stage 2: save each transform's image stack in manifest order.
+    try:
+        paths = [track.audio_path for track in pending]
+        results = pool.map(compute, paths, chunksize=4) if pool else map(compute, paths)
+        for index, (track, (found, seconds, elapsed, error)) in enumerate(zip(pending, results), 1):
+            if error:
+                log_failure(failures, track.track_id, "transform", error)
+            else:
+                journal.save(track, found, seconds)
+                keep(track, (found, seconds))
+                timings.append(elapsed)
+            peak_rss = max(peak_rss, psutil.Process().memory_info().rss)
+            if len(pending) <= 50 or index % 200 == 0 or index == len(pending):
+                print(f"images {index}/{len(pending)} new · {resumed} resumed · {len(failures)} failed", flush=True)
+    finally:
+        if pool:
+            pool.shutdown()
     for name in transforms.TRANSFORMS:
-        ids = [t.track_id for t in tracks if t.track_id in images[name]]
+        ids = [track.track_id for track in tracks if track.track_id in images[name]]
         stack = np.stack([images[name][i] for i in ids]) if ids else np.zeros((0, *transforms.IMAGE_SHAPE), np.uint8)
         store.save_transform_images(name, ids, stack, [valid[i] for i in ids], tracks)
+    return images, failures, resumed, timings, peak_rss
 
-    # Stage 3: HOG and LBP for every transform; a failed pair is logged individually.
+
+def extract(rebuild=False, tracks=None, workers=1, descriptor_names=None, features_only=False):
+    tracks = tracks if tracks is not None else load_manifest()
+    names = tuple(descriptor_names or descriptors.DESCRIPTORS)
+    requested = {f"{transform}_{name}" for transform in transforms.TRANSFORMS for name in names}
+    start = time.perf_counter()
+    if features_only:
+        # New descriptors reuse existing numerical images without decoding or overwriting them.
+        cached = {name: store.load_images(name, tracks) for name in transforms.TRANSFORMS}
+        images = {name: {key: pair[0] for key, pair in rows.items()} for name, rows in cached.items()}
+        old = store.ROOT / "failures.jsonl"
+        failures = [json.loads(line) for line in old.read_text().splitlines()] if old.exists() else []
+        failures = [row for row in failures if row["stage"] not in requested]
+        resumed, timings, peak_rss = len(cached["stft"]), [], psutil.Process().memory_info().rss
+    else:
+        images, failures, resumed, timings, peak_rss = prepare_images(tracks, rebuild, workers)
     descriptor_seconds = {}
-    for representation in store.REPRESENTATIONS:
-        transform, descriptor = store.split(representation)
-        began, ids, rows = time.perf_counter(), [], []
-        for track in tracks:
-            if track.track_id not in images[transform]:
-                continue
-            try:
-                rows.append(descriptors.describe(images[transform][track.track_id], descriptor))
-                ids.append(track.track_id)
-            except ValueError as exc:
-                log_failure(failures, track.track_id, representation, exc)
-        if not rows:
-            raise ValueError(f"No valid {representation} features; see failures.jsonl.")
-        store.save_features(representation, ids, np.stack(rows), tracks)
-        descriptor_seconds[representation] = time.perf_counter() - began
-        print(f"{representation}: {len(ids)} tracks · {rows[0].shape[0]} dimensions", flush=True)
-
-    # Record failures, timings and storage so the pilot reports measured numbers.
-    store.write_atomic(store.ROOT / "failures.jsonl",
-                       lambda stream: stream.write("".join(json.dumps(r) + "\n" for r in failures).encode()))
-    sizes = {path.relative_to(store.ROOT).as_posix(): path.stat().st_size
-             for path in store.ROOT.rglob("*.npy")}
+    for transform in transforms.TRANSFORMS:
+        for name in names:
+            representation = f"{transform}_{name}"
+            began = time.perf_counter()
+            ids = [track.track_id for track in tracks if track.track_id in images[transform]]
+            projected = None
+            if name == "pca":
+                # Fit on complete, flattened reference tensors; never fit on an uploaded query.
+                raw = np.empty((len(ids), np.prod(transforms.IMAGE_SHAPE)), dtype=np.float32)
+                for index, track_id in enumerate(ids):
+                    raw[index] = images[transform][track_id].ravel() / np.float32(255)
+                print(f"Fitting {representation}: {raw.shape}", flush=True)
+                model = pca.fit_reference(raw)
+                store.save_pca(transform, model, tracks, ids)
+                projected = pca.project(raw, model)
+                del raw, model
+            rows, successful = [], []
+            for index, track_id in enumerate(ids):
+                try:
+                    vector = normalise(projected[index]) if projected is not None else descriptors.describe(images[transform][track_id], name)
+                    rows.append(vector)
+                    successful.append(track_id)
+                except ValueError as exc:
+                    log_failure(failures, track_id, representation, exc)
+            if not rows:
+                raise ValueError(f"No valid {representation} features.")
+            store.save_features(representation, successful, np.stack(rows), tracks)
+            descriptor_seconds[representation] = time.perf_counter() - began
+            print(f"{representation}: {len(successful)} tracks · {rows[0].shape[0]} dimensions", flush=True)
+    store.write_atomic(store.ROOT / "failures.jsonl", lambda stream: stream.write("".join(json.dumps(row) + "\n" for row in failures).encode()))
+    sizes = {path.relative_to(store.ROOT).as_posix(): path.stat().st_size for path in store.ROOT.rglob("*.npy")}
     report = {"tracks": len(tracks), "failures": len(failures), "resumed_tracks": resumed,
-              "elapsed_seconds": time.perf_counter() - start,
+              "elapsed_seconds": time.perf_counter() - start, "features_only": features_only,
               "image_seconds_per_new_track": float(np.mean(timings)) if timings else None,
               "descriptor_seconds": descriptor_seconds, "sampled_peak_rss_mb": peak_rss / 1024**2,
-              "cache_bytes": sizes, "checkpoint_bytes": sum(p.stat().st_size for p in journal.root.glob("*.npz")),
+              "cache_bytes": sizes, "checkpoint_bytes": sum(path.stat().st_size for path in store.ImageJournal().root.glob("*.npz")),
               "device": "cpu", "workers": workers, "transform_config": transforms.TRANSFORM_CONFIG,
               "dependency_versions": store.dependency_versions()}
-    store.write_json(store.ROOT / "benchmark.json", report)
-    print(json.dumps({k: v for k, v in report.items() if k not in ("transform_config", "cache_bytes")}, indent=2))
+    filename = "benchmark_features_" + "_".join(names) + ".json" if features_only else "benchmark.json"
+    store.write_json(store.ROOT / filename, report)
+    print(json.dumps({key: value for key, value in report.items() if key not in ("transform_config", "cache_bytes")}, indent=2))
     return report
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rebuild", action="store_true", help="Recompute every image instead of resuming.")
-    parser.add_argument("--workers", type=int, default=1, help="Parallel decoding processes (CPU cores).")
+    parser.add_argument("--workers", type=int, default=1, help="Parallel decoding processes.")
+    parser.add_argument("--descriptors", nargs="+", choices=descriptors.DESCRIPTORS, default=None)
+    parser.add_argument("--features-only", action="store_true", help="Build selected descriptors from existing image caches.")
     arguments = parser.parse_args()
-    extract(arguments.rebuild, workers=arguments.workers)
+    extract(arguments.rebuild, workers=arguments.workers, descriptor_names=arguments.descriptors, features_only=arguments.features_only)

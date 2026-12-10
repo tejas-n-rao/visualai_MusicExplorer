@@ -1,15 +1,17 @@
-"""Person 3 view: spectrogram thumbnails, HOG/LBP retrieval and enlarged time-frequency plots."""
+"""Person 3 view: spectrogram descriptors, query pictures and shared grid playback."""
 import tempfile
+import uuid
 from pathlib import Path
 
 import streamlit as st
 
 from music_genome.explorer import initial_state
+from music_genome.dataset import file_hash
 from music_genome.exports import collection_csv, grid_png
-from music_genome.settings import LAYOUTS, ORDERS, TAG_GROUPS
 from music_genome.spectro import descriptors, store, transforms
-from music_genome.spectro.display import detail_figure, figure_image
+from music_genome.spectro.display import colourise, detail_figure, figure_image
 from music_genome.tile_player import render_canvas, render_query_preview
+from .workspace import collection_controls, query_panel
 
 PREFIX = "sp_"  # every widget key and the session view are namespaced for this prong
 
@@ -22,7 +24,34 @@ def detail_png(audio_path, transform, title):
 
 
 def default_view():
-    return {**initial_state(), "model": "mel_hog", "show_scores": False, "tile_controls": True}
+    return {**initial_state(), "model": "stft_pca", "show_scores": False, "tile_controls": True}
+
+
+@st.cache_data(max_entries=32, show_spinner=False)
+def uploaded_query_image(path, content_hash, transform):
+    """A changed upload gets a fresh picture; reruns reuse the same measured image."""
+    images, seconds = transforms.feature_images(path, (transform,))
+    return images[transform], seconds
+
+
+def render_query_spectrogram(explorer, query, transform):
+    """Show the active query's numerical spectrogram independently of result selection."""
+    if not query:
+        return
+    if query["kind"] == "example":
+        track = explorer.lookup[query["value"]]
+        images = store.load_images(transform, explorer.tracks)
+        if track.track_id not in images:
+            raise ValueError("This query has no valid spectrogram.")
+        image, seconds = images[track.track_id]
+        title = track.label
+    else:
+        image, seconds = uploaded_query_image(query["value"], file_hash(query["value"]), transform)
+        title = "Uploaded query audio"
+    with st.expander("Query representation", expanded=True), st.container(key=PREFIX + "query_spectrogram"):
+        st.markdown("**Query spectrogram**")
+        st.image(colourise(image), width=480, output_format="PNG")
+        st.caption(f"{title} · {transforms.LABELS[transform]} · {seconds:.1f} s")
 
 
 def render(explorer, dataset_status):
@@ -41,6 +70,8 @@ def render(explorer, dataset_status):
         view.update(query=query, order="Similarity", page=1)
         if kind == "example":
             view["selected_id"] = value
+            if PREFIX + "uploads" in st.session_state:
+                st.session_state.pop(PREFIX + "uploads").cleanup()
         st.session_state[PREFIX + "order"] = "Similarity"
 
     def select_tile(track_id):
@@ -61,19 +92,21 @@ def render(explorer, dataset_status):
         for key in [key for key in st.session_state if str(key).startswith(PREFIX)]:
             del st.session_state[key]
         st.session_state.spectro_view = default_view()
+        st.session_state._playback_epoch = uuid.uuid4().hex
 
     # Representation and query inputs sit above the canvas.
-    with st.container(border=True, key=PREFIX + "search_bar"):
-        heading, transform_column, descriptor_column, k_column = st.columns([3, 2, 1.4, 1])
-        heading.markdown("### Find music by its spectrogram")
-        heading.caption("Retrieval compares image descriptors of time-frequency pictures, not metadata.")
+    with query_panel(PREFIX + "search_bar"):
+        heading, transform_column, descriptor_column, k_column = st.columns([2.6, 2, 2.2, 1])
+        heading.markdown("### Find music")
         current_t, current_d = store.split(state["model"])
         transform = transform_column.radio("Transform", transforms.TRANSFORMS, horizontal=True,
                                            index=transforms.TRANSFORMS.index(current_t),
-                                           format_func=transforms.LABELS.get, key=PREFIX + "transform")
-        descriptor = descriptor_column.radio("Descriptor", descriptors.DESCRIPTORS, horizontal=True,
+                                           format_func=transforms.LABELS.get, key=PREFIX + "transform",
+                                           help="Spectrogram used for both the thumbnails and matching features.")
+        descriptor = descriptor_column.selectbox("Descriptor", descriptors.DESCRIPTORS,
                                              index=descriptors.DESCRIPTORS.index(current_d),
-                                             format_func=descriptors.LABELS.get, key=PREFIX + "descriptor")
+                                             format_func=descriptors.LABELS.get, key=PREFIX + "descriptor",
+                                             help="Pixels: pooled 32×64 intensities. PCA: frozen reduction of the full 128×256 tensor, retaining at least 95% reference variance.")
         state["k"] = k_column.selectbox("Matches", [8, 16, 32, 64], key=PREFIX + "k",
                                         index=[8, 16, 32, 64].index(state["k"]) if state["k"] in (8, 16, 32, 64) else 0)
         state["model"] = f"{transform}_{descriptor}"
@@ -86,8 +119,8 @@ def render(explorer, dataset_status):
             st.code("python extract_spectrograms.py", language="bash")
             return
         missing = len(explorer.tracks) - len(config["track_ids"])
-        st.caption(f"Active space: **{store.label(state['model'])}** · {matrix.shape[1]:,} dimensions · "
-                   f"{len(config['track_ids']):,} tracks" + (f" · {missing} without features" if missing else ""))
+        st.caption(f"{len(config['track_ids']):,} songs · {matrix.shape[1]:,} features" +
+                   (f" · {missing} without features" if missing else ""))
 
         mode = st.radio("Query source", ["Library song", "Audio file"], horizontal=True, key=PREFIX + "mode",
                         label_visibility="collapsed")
@@ -113,58 +146,29 @@ def render(explorer, dataset_status):
                     if PREFIX + "uploads" not in st.session_state:
                         st.session_state[PREFIX + "uploads"] = tempfile.TemporaryDirectory(prefix="spectro-query-")
                     folder = Path(st.session_state[PREFIX + "uploads"].name)
+                    # Keep the active reference until its replacement has been validated.
+                    with tempfile.NamedTemporaryFile(dir=folder, suffix=Path(upload.name).suffix.lower(), delete=False) as target:
+                        target.write(upload.getvalue())
+                    try:
+                        resolved = explorer.audio_query("Audio file", audio_path=target.name)
+                        with st.spinner("Computing the uploaded clip's spectrogram…"):
+                            set_query(resolved["kind"], resolved["value"])
+                    except (ValueError, OSError, RuntimeError):
+                        Path(target.name).unlink(missing_ok=True)
+                        raise
                     for previous in folder.iterdir():
-                        previous.unlink()
-                    target = folder / f"query{Path(upload.name).suffix.lower()}"
-                    target.write_bytes(upload.getvalue())
-                    resolved = explorer.audio_query("Audio file", audio_path=str(target))
-                    with st.spinner("Computing the uploaded clip's spectrogram…"):
-                        set_query(resolved["kind"], resolved["value"])
+                        if str(previous) != target.name:
+                            previous.unlink()
         except (ValueError, OSError, RuntimeError) as exc:
             st.error(str(exc))
         try:
             render_query_preview(explorer, state, key=PREFIX + "query_preview")
+            render_query_spectrogram(explorer, state["query"], transform)
         except (ValueError, OSError, RuntimeError) as exc:
             st.info(f"Query preview unavailable: {exc}")
         query = state["query"]
-        if query and query["kind"] == "audio" and Path(query["value"]).is_file():
-            with st.expander("Uploaded clip's spectrogram", expanded=True):
-                image, valid_s = detail_png(query["value"], transform, "uploaded query")
-                st.image(image, caption=f"{valid_s:.1f} s of valid audio analysed", width="stretch")
 
-    # Collection controls follow the shared ordering and traversal functions.
-    with st.sidebar:
-        st.header("Spectrogram collection")
-        old_filter = (state["metadata_filter"], state["tag_group"], state["tag"], state["page_size"])
-        state["metadata_filter"] = st.text_input("Filter metadata", value=state["metadata_filter"],
-                                                 placeholder="Artist, title or tags", key=PREFIX + "filter")
-        groups = [group for group, field in TAG_GROUPS.items()
-                  if any(getattr(track, field) for track in explorer.tracks)] or ["Genre"]
-        state["tag_group"] = st.selectbox("Tag group", groups, key=PREFIX + "tag_group",
-                                          index=groups.index(state["tag_group"]) if state["tag_group"] in groups else 0)
-        tags = {value: label for label, value in explorer.tag_choices(state["tag_group"])}
-        state["tag"] = st.selectbox("Tag", list(tags), format_func=tags.get, key=f"{PREFIX}tag_{state['tag_group']}",
-                                    index=list(tags).index(state["tag"]) if state["tag"] in tags else 0)
-        with st.expander("Grid layout", expanded=True):
-            orders = ORDERS if state["query"] else [order for order in ORDERS if order != "Similarity"]
-            if st.session_state[PREFIX + "order"] not in orders:
-                st.session_state[PREFIX + "order"] = "Original"
-            state["order"] = st.selectbox("Track ordering", orders, key=PREFIX + "order")
-            state["layout"] = st.selectbox("Grid traversal", LAYOUTS, index=LAYOUTS.index(state["layout"]),
-                                           key=PREFIX + "layout")
-            state["columns"] = st.slider("Columns", 2, 6, int(state["columns"]), key=PREFIX + "columns")
-            state["page_size"] = st.select_slider("Tracks per page", options=[8, 16, 32, 64],
-                                                  value=state["page_size"], key=PREFIX + "page_size")
-            st.button("Shuffle again", on_click=shuffle, width="stretch", key=PREFIX + "shuffle")
-        with st.expander("Layout experiments"):
-            state["compare"] = st.checkbox("Compare layouts", value=state["compare"], key=PREFIX + "compare")
-            state["compare_layout"] = st.selectbox("Second traversal", LAYOUTS, key=PREFIX + "compare_layout",
-                                                   index=LAYOUTS.index(state["compare_layout"]))
-            state["show_path"] = st.checkbox("Show numbered scan path", value=state["show_path"], key=PREFIX + "path")
-            state["seed"] = st.number_input("Random seed", value=None, step=1, key=PREFIX + "seed") or 0
-        if old_filter != (state["metadata_filter"], state["tag_group"], state["tag"], state["page_size"]):
-            state["page"] = 1
-        st.button("Reset spectrogram view", on_click=reset, width="stretch", key=PREFIX + "reset")
+    collection_controls(explorer, state, PREFIX, reset, "Reset spectrogram view", shuffle=shuffle)
 
     try:
         grid, _, details, _ = explorer.build(state)
@@ -179,8 +183,7 @@ def render(explorer, dataset_status):
         previous, count, following = st.columns([1, 3, 1], vertical_alignment="center")
         previous.button("← Previous", disabled=grid.page <= 1, on_click=change_page, args=(-1,),
                         width="stretch", key=PREFIX + "previous")
-        count.caption(f"{grid.total:,} tracks · {len(grid.cells)} on this page · Page {grid.page} of {grid.pages} · "
-                      f"thumbnails: {transforms.LABELS[transform]} (low frequencies at the bottom)")
+        count.caption(f"{grid.total:,} tracks · {len(grid.cells)} on this page · Page {grid.page} of {grid.pages}")
         following.button("Next →", disabled=grid.page >= grid.pages, on_click=change_page, args=(1,),
                          width="stretch", key=PREFIX + "next")
         comparison = explorer.comparison(state)
@@ -188,29 +191,29 @@ def render(explorer, dataset_status):
             first, second = st.columns(2)
             with first:
                 st.caption(state["layout"])
-                render_canvas(grid, explorer, state, PREFIX + "grid_primary", on_select=select_tile)
+                render_canvas(grid, explorer, state, PREFIX + "grid_primary", on_select=select_tile, hover_overlay=True)
             with second:
                 st.caption(state["compare_layout"])
-                render_canvas(comparison, explorer, state, PREFIX + "grid_comparison", on_select=select_tile)
+                render_canvas(comparison, explorer, state, PREFIX + "grid_comparison", on_select=select_tile, hover_overlay=True)
         else:
-            render_canvas(grid, explorer, state, PREFIX + "grid_primary", on_select=select_tile)
+            render_canvas(grid, explorer, state, PREFIX + "grid_primary", on_select=select_tile, hover_overlay=True)
         if not grid.total:
             st.info("No tracks match these filters.")
 
         # Enlarged spectrogram of the selected track with real axes.
         selected = explorer.lookup.get(state["selected_id"])
-        if selected:
-            st.markdown(f"**{selected.label}** · {selected.artist or 'Artist unavailable'}")
-            try:
-                image, valid_s = detail_png(selected.audio_path, transform, selected.label)
-                st.image(image, width="stretch",
-                         caption=f"{transforms.LABELS[transform]} · {valid_s:.1f} s valid audio · display colour map only; "
-                                 "descriptors use the 128×256 grayscale feature image")
-                if st.checkbox("Show STFT, Mel and CQT side by side", key=PREFIX + "all_three"):
-                    for column, name in zip(st.columns(3), transforms.TRANSFORMS):
-                        column.image(detail_png(selected.audio_path, name, selected.label)[0], width="stretch")
-            except (ValueError, OSError, RuntimeError) as exc:
-                st.info(f"Spectrogram plot unavailable: {exc}")
+        with st.expander("Selected song spectrogram", expanded=False):
+            if selected:
+                st.markdown(f"**{selected.label}** · {selected.artist or 'Artist unavailable'}")
+                try:
+                    image, valid_s = detail_png(selected.audio_path, transform, selected.label)
+                    st.image(image, width="stretch",
+                             caption=f"{transforms.LABELS[transform]} · {valid_s:.1f} s")
+                    if st.checkbox("Show STFT, Mel and CQT side by side", key=PREFIX + "all_three"):
+                        for column, name in zip(st.columns(3), transforms.TRANSFORMS):
+                            column.image(detail_png(selected.audio_path, name, selected.label)[0], width="stretch")
+                except (ValueError, OSError, RuntimeError) as exc:
+                    st.info(f"Spectrogram plot unavailable: {exc}")
         with st.expander("Download this view"):
             csv_column, png_column = st.columns(2)
             csv_column.download_button("Results CSV", collection_csv(explorer, state), "spectrogram_collection.csv",
@@ -221,10 +224,7 @@ def render(explorer, dataset_status):
     # Scores stay beside the canvas, labelled with their feature space.
     with side, st.container(key=PREFIX + "similarity_panel"):
         st.subheader("Similarity")
-        st.caption(f"{store.label(state['model'])} · cosine similarity, higher is closer")
-        st.caption("Raw cosine is not a confidence percentage; scales differ between spaces.")
-        st.caption("Order uses CSLS (k=10) to demote hub tracks, so a slightly lower cosine "
-                   "can rank above a higher one.")
+        st.caption(f"{store.label(state['model'])} · cosine similarity", help="Ranking uses CSLS (k=10); scores show raw cosine.")
         if query:
             reference = explorer.lookup[query["value"]].label if query["kind"] == "example" else "Uploaded audio"
             st.caption(f"Query: {reference}")
@@ -236,14 +236,16 @@ def render(explorer, dataset_status):
                                         "Song": st.column_config.TextColumn(width=110),
                                         "Cosine": st.column_config.NumberColumn(width=65, format="%.3f")})
             with st.expander("About these scores"):
+                st.caption("Raw cosine is not a confidence percentage. CSLS (k=10) demotes hub tracks, "
+                           "so ranking can differ from raw-cosine order.")
                 baseline = explorer.score_baseline(state["model"])
                 if baseline:
                     st.write(f"Different library tracks: median cosine {baseline['median']:.3f}; "
                              f"5th–95th percentile {baseline['p05']:.3f}–{baseline['p95']:.3f}.")
                 st.caption("HOG compares oriented edges (onsets, held notes, glides); LBP compares local texture "
                            "in a 4×4 grid of regions. Visual similarity is not proof of musical similarity.")
-        else:
-            st.caption("Search above to compare spectrograms." if not query else "No matches within these filters.")
+        elif query:
+            st.caption("No matches within these filters.")
         st.divider()
         st.markdown("**Selected song**")
         if state["selected_id"] in explorer.lookup:
@@ -256,5 +258,3 @@ def render(explorer, dataset_status):
             st.button("Find similar spectrograms", on_click=query_selected, width="stretch", key=PREFIX + "find")
             with st.expander("Track details"):
                 st.json({**details, "active_model": store.label(state["model"])})
-        else:
-            st.caption("Select a tile to inspect and listen.")

@@ -124,7 +124,7 @@ def run_core(tracks, out, k=10):
 # ---- robustness -----------------------------------------------------------------------------
 
 def perturbed_vectors(path):
-    """All six descriptors for every perturbation of one track (runs in a worker process)."""
+    """Project each perturbation through the same frozen reference representations."""
     audio, _ = load_audio(path, transforms.SAMPLE_RATE, duration_s=transforms.DURATION_S)
     vectors = {}
     for name in PERTURBATIONS:
@@ -132,7 +132,8 @@ def perturbed_vectors(path):
         images, _ = transforms.images_from_waveform(changed)
         for rep in store.REPRESENTATIONS:
             transform, descriptor = store.split(rep)
-            vectors[(name, rep)] = descriptors.describe(images[transform], descriptor)
+            model = store.load_pca(transform)[0] if descriptor == "pca" else None
+            vectors[(name, rep)] = descriptors.describe(images[transform], descriptor, model)
     return vectors
 
 

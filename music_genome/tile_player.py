@@ -87,7 +87,7 @@ def canvas_data(grid, lookup, selected_id, resolve_audio=audio_url):
             "tiles": tiles, "selected_id": selected_id}
 
 
-def render_canvas(grid, explorer, state, key, on_select=None):
+def render_canvas(grid, explorer, state, key, on_select=None, hover_overlay=False):
     """Selection updates Python; play, pause and stop stay inside the tile."""
     def select():
         track_id = st.session_state.get(key, {}).get("selected")
@@ -98,6 +98,7 @@ def render_canvas(grid, explorer, state, key, on_select=None):
                 st.session_state.view["selected_id"] = track_id
 
     data = canvas_data(grid, explorer.lookup, state["selected_id"])
+    data["hover_overlay"] = hover_overlay
     data["epoch"] = st.session_state.setdefault("_playback_epoch", uuid.uuid4().hex)
     return component()(key=key, data=data,
                        on_selected_change=select, height="content")

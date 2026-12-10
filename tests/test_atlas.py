@@ -12,7 +12,8 @@ from music_genome.similarity import normalise
 from music_genome.ui.atlas import atlas_frame, atlas_state
 
 
-@pytest.mark.parametrize("model, metric", [("CLAP", "cosine"), ("Handcrafted", "euclidean")])
+@pytest.mark.parametrize("model, metric", [("CLAP", "cosine"), ("MERT", "cosine"),
+                                          ("stft_pca", "cosine"), ("Handcrafted", "euclidean")])
 def test_projection_uses_vectors_preserves_ids_and_rejects_stale_settings(tracks, tmp_path, model, metric):
     matrix = normalise(np.random.default_rng(42).normal(size=(len(tracks), 8)))
     original = matrix.copy()
@@ -63,6 +64,23 @@ def test_handcrafted_atlas_reuses_frozen_features_and_aligns_ids(tracks, monkeyp
     revision = config["revision"]
     store.prep = {"mean": [2], "std": [2]}
     assert load_representation("Handcrafted", tracks)[2]["revision"] != revision
+
+
+def test_spectrogram_atlas_aligns_subset_and_records_fitted_model(tracks, monkeypatch):
+    from music_genome.atlas_sources import load_representation
+    from music_genome.spectro import store
+
+    ids = [tracks[7].track_id, tracks[1].track_id, tracks[4].track_id, tracks[3].track_id]
+    matrix = normalise(np.arange(1, 33, dtype=np.float32).reshape(4, 8))
+    config = {"track_ids": ids, "csls_offsets": np.ones(4), "pca_model_sha256": "original-model"}
+    monkeypatch.setattr(store, "load_features", lambda name, catalog: (matrix, config))
+    aligned, actual, source = load_representation("stft_pca", tracks)
+    assert [track.track_id for track in aligned] == ids
+    np.testing.assert_array_equal(actual, matrix)
+    first = projection_spec(aligned, actual, source, "UMAP")
+    config["pca_model_sha256"] = "different-model"
+    aligned, actual, source = load_representation("stft_pca", tracks)
+    assert projection_spec(aligned, actual, source, "UMAP") != first
 
 
 def test_lazy_media_is_bounded_and_cannot_read_outside_catalog(tracks):

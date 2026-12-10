@@ -47,6 +47,8 @@ def check_reference_preview(page, expect, track_id):
     page.get_by_role("combobox", name="Grid traversal", exact=True).click()
     page.get_by_role("option", name="Hilbert", exact=True).click()
     metadata = page.get_by_role("textbox", name="Filter metadata", exact=True)
+    if not metadata.is_visible():
+        page.get_by_text("Collection", exact=True).click()
     metadata.fill("no matching recording 7654321"); metadata.press("Enter")
     expect(page.locator(".tile-area")).to_have_count(0)
     assert page.evaluate("!window.__musicGenomePlayer.audio.paused && window.__musicGenomePlayer.track.context === 'query'")
@@ -122,6 +124,7 @@ def check(url="http://127.0.0.1:8501", screenshot_name="streamlit_tile_player.pn
         page.on("pageerror", lambda error: (errors.append(str(error)), print(f"Browser error: {error}", flush=True)))
         page.on("console", lambda message: print(f"Browser console: {message.text}", flush=True) if message.type == "error" else None)
         page.goto(url, wait_until="domcontentloaded")
+        page.get_by_role("tab", name="Foundation models", exact=True).click()
         expect(page.locator(".tile-area")).to_have_count(16, timeout=60000)
         assert page.locator(".grid-image").count() == 1
         assert page.locator('audio[controls]').count() == 0

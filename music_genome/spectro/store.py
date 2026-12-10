@@ -1,4 +1,4 @@
-"""Versioned caches for spectrogram feature images and their six descriptor spaces.
+"""Versioned caches for spectrogram feature images and their descriptor spaces.
 
 Layout under CACHE/spectrogram/:
   checkpoints/<signature>/<hash>.npz   per-track images (resumable extraction)
@@ -11,10 +11,11 @@ import hashlib
 import json
 from functools import lru_cache
 from importlib.metadata import PackageNotFoundError, version
+from pathlib import Path
 
 import numpy as np
 
-from ..dataset import manifest_fingerprint
+from ..dataset import file_hash, manifest_fingerprint
 from ..settings import CACHE
 from ..similarity import csls_offsets, normalise
 from . import descriptors, transforms
@@ -29,7 +30,7 @@ REPRESENTATIONS = tuple(f"{t}_{d}" for t in transforms.TRANSFORMS for d in descr
 
 
 def split(representation):
-    """'mel_hog' -> ('mel', 'hog'); reject anything outside the six spaces."""
+    """Split a declared transform/descriptor pair."""
     if representation not in REPRESENTATIONS:
         raise ValueError(f"Unknown spectrogram representation: {representation}")
     return tuple(representation.split("_"))
@@ -120,10 +121,56 @@ def save_features(representation, ids, matrix, tracks):
     write_atomic(folder / "features.npy", lambda stream: np.save(stream, matrix.astype(np.float32)))
     write_atomic(folder / "csls_offsets.npy", lambda stream: np.save(stream, offsets))
     write_json(folder / "track_ids.json", ids)
-    write_json(folder / "spec.json", {**representation_config(representation),
+    config = representation_config(representation)
+    if split(representation)[1] == "pca":
+        _, metadata = load_pca(split(representation)[0])
+        config.update(pca_model_sha256=metadata["model_sha256"], pca_retained_variance=metadata["retained_variance"])
+    write_json(folder / "spec.json", {**config,
                                       "cache_schema_version": SCHEMA_VERSION, "dimensions": int(matrix.shape[1]),
                                       "manifest_sha256": manifest_fingerprint(tracks), "valid_items": len(ids),
                                       "normalisation": "L2", "dependency_versions": dependency_versions()})
+
+
+def save_pca(transform, model, tracks, ids):
+    """Persist numerical PCA parameters, separate from query state and images."""
+    folder = ROOT / f"{transform}_pca"
+    path = folder / "pca_model.npz"
+    write_atomic(path, lambda stream: np.savez(stream, **model))
+    write_json(folder / "pca.json", {"descriptor_config": descriptors.PCA,
+        "manifest_sha256": manifest_fingerprint(tracks), "fit_track_ids": ids,
+        "input_dimensions": len(model["mean"]), "components": len(model["components"]),
+        "retained_variance": float(model["explained_variance_ratio"].sum()),
+        "model_sha256": file_hash(path)})
+
+
+@lru_cache(maxsize=3)
+def _pca(folder_name, model_mtime, metadata_mtime):
+    folder = Path(folder_name)
+    metadata = json.loads((folder / "pca.json").read_text())
+    path = folder / "pca_model.npz"
+    if metadata["descriptor_config"] != descriptors.PCA or file_hash(path) != metadata["model_sha256"]:
+        raise ValueError("PCA configuration/model changed. Rebuild this representation.")
+    with np.load(path, allow_pickle=False) as data:
+        model = {name: data[name] for name in ("mean", "components", "explained_variance_ratio")}
+    if (model["components"].shape != (metadata["components"], metadata["input_dimensions"])
+            or model["mean"].shape != (metadata["input_dimensions"],)
+            or model["explained_variance_ratio"].shape != (metadata["components"],)
+            or not all(np.isfinite(value).all() for value in model.values())
+            or not np.isclose(model["explained_variance_ratio"].sum(dtype=np.float64), metadata["retained_variance"], atol=1e-6)
+            or metadata["retained_variance"] < descriptors.PCA["retained_variance"] - 1e-6):
+        raise ValueError("Invalid fitted PCA model.")
+    for value in model.values():
+        value.flags.writeable = False
+    return model, metadata
+
+
+def load_pca(transform):
+    folder = ROOT / f"{transform}_pca"
+    try:
+        return _pca(str(folder), (folder / "pca_model.npz").stat().st_mtime_ns,
+                    (folder / "pca.json").stat().st_mtime_ns)
+    except FileNotFoundError as exc:
+        raise ValueError("No fitted PCA model. Extract the PCA descriptors first.") from exc
 
 
 def read_checked(folder, tracks, expected):
@@ -154,6 +201,11 @@ def load_features(representation, tracks):
     """Return (unit matrix, config) where config['track_ids'] names each row."""
     expected = {key: value for key, value in representation_config(representation).items()}
     spec, ids = read_checked(ROOT / representation, tracks, expected)
+    if split(representation)[1] == "pca":
+        _, metadata = load_pca(split(representation)[0])
+        if (metadata["manifest_sha256"] != manifest_fingerprint(tracks)
+                or spec.get("pca_model_sha256") != metadata["model_sha256"]):
+            raise ValueError("PCA features and fitted reference model differ. Rebuild this representation.")
     matrix = np.load(ROOT / representation / "features.npy", allow_pickle=False)
     if matrix.shape != (len(ids), spec["dimensions"]):
         raise ValueError(f"{representation} feature cache has an invalid shape.")
@@ -189,11 +241,15 @@ class SpectrogramEncoder:
 
     @property
     def config(self):
-        return representation_config(self.representation)
+        config = representation_config(self.representation)
+        if self.descriptor == "pca":
+            config["pca_model_sha256"] = load_pca(self.transform)[1]["model_sha256"]
+        return config
 
     def encode_image(self, path):
         images, valid_s = transforms.feature_images(path, (self.transform,))
         return images[self.transform], valid_s
 
     def encode_audio(self, path):
-        return descriptors.describe(self.encode_image(path)[0], self.descriptor)
+        model = load_pca(self.transform)[0] if self.descriptor == "pca" else None
+        return descriptors.describe(self.encode_image(path)[0], self.descriptor, model)

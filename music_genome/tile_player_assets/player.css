@@ -10,6 +10,15 @@ button:focus-visible { outline: 2px solid #71e2c0; outline-offset: -3px; }
 .tile-controls .play { color: #71e2c0; min-width: 45px; }
 .tile-controls button:disabled, .query-controls button:disabled { opacity: .4; cursor: default; }
 .tile-time { color: #c0cede; font: 10px system-ui, sans-serif; margin-left: auto; white-space: nowrap; }
+.tile-overlay-label { position: absolute; inset: auto 0 0; padding: 32% 7% 24%; background: linear-gradient(transparent, #08101aeF 55%); color: white; pointer-events: none; line-height: 1.4; font: 12px system-ui; }
+.tile-overlay-label strong, .tile-overlay-label span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tile-overlay-label span { color: #c0cede; font-size: 11px; margin-top: 3px; }
+.hover-overlay .tile-controls, .hover-overlay .tile-overlay-label { opacity: 0; transition: opacity .15s ease; }
+.hover-overlay .tile-area:hover .tile-controls, .hover-overlay .tile-area:focus-within .tile-controls,
+.hover-overlay .tile-area:hover .tile-overlay-label, .hover-overlay .tile-area:focus-within .tile-overlay-label { opacity: 1; }
+@media (hover: none) {
+  .hover-overlay .tile-controls, .hover-overlay .tile-overlay-label { opacity: 1; }
+}
 .playback-error { font: 12px system-ui, sans-serif; color: #ffbdad; margin: 0; line-height: 1.4; }
 .query-preview { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; border: 1px solid #34465d; border-radius: 10px; padding: 12px 14px; color: #f0f5fa; font: 13px/1.5 system-ui, sans-serif; }
 .query-metadata { display: flex; flex-direction: column; min-width: 0; flex: 1; }

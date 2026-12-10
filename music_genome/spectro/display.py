@@ -2,16 +2,15 @@
 
 Colour maps live here only. Descriptors never see these images.
 """
-import textwrap
 from functools import lru_cache
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
-from ..grid import TILE, font
+from ..grid import TILE
 from . import transforms
 
-SPECTRUM_BOX = (8, 30, TILE - 8, 30 + (TILE - 16) // 2)  # 2:1 letterbox for the 128x256 image
+SPECTRUM_BOX = (0, 0, TILE, TILE)
 
 
 @lru_cache(maxsize=1)
@@ -32,28 +31,10 @@ def colourise(image):
 
 def spectrogram_card(track, image, transform, rank=None, score=None, selected=False,
                      highlighted=False, tile_controls=False):
-    """Square tile whose picture is the track's own spectrogram."""
-    card = Image.new("RGB", (TILE, TILE), "#1c2b3d")
-    draw = ImageDraw.Draw(card)
-    left, top, right, bottom = SPECTRUM_BOX
+    """Image-only square; the browser adds metadata and playback on hover."""
     if image is None:
-        draw.rectangle(SPECTRUM_BOX, fill="#101824")
-        draw.text(((left + right) // 2, (top + bottom) // 2), "Spectrogram unavailable",
-                  font=font(11), fill="#ffbdad", anchor="mm")
-    else:
-        card.paste(colourise(image).resize((right - left, bottom - top), Image.Resampling.BILINEAR), (left, top))
-    colour = "#71e2c0" if selected else "#e5b66a" if highlighted else "#34465d"
-    draw.rounded_rectangle((1, 1, TILE - 2, TILE - 2), radius=12, outline=colour, width=3)
-    draw.text((12, 10), f"{track.track_id} · {transforms.LABELS[transform]}", font=font(11), fill="#71e2c0")
-    title = textwrap.wrap(track.label, width=24)[:1] or [""]
-    draw.text((12, bottom + 8), title[0], font=font(14), fill="#ffffff")
-    draw.text((12, bottom + 28), (track.artist or "Artist unavailable")[:28], font=font(11), fill="#c0cede")
-    if not tile_controls:
-        footer = ", ".join(track.genre_tags or ()) or "Genre unavailable"
-        if rank is not None:
-            footer = f"#{rank}  {score:.3f}  ·  {footer}"
-        draw.text((12, TILE - 22), footer[:34], font=font(11), fill="#e5b66a")
-    return card
+        return Image.new("RGB", (TILE, TILE), "#101824")
+    return colourise(image).resize((TILE, TILE), Image.Resampling.BILINEAR)
 
 
 def card_renderer(transform, images):

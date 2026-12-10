@@ -14,8 +14,8 @@ import streamlit as st
 from music_genome import handcrafted as hc
 from music_genome.exports import grid_png
 from music_genome.grid import render_grid
-from music_genome.settings import LAYOUTS, ORDERS
 from music_genome.tile_player import render_canvas, render_query_preview
+from .workspace import collection_controls, query_panel
 
 GROUP_HELP = {"rhythm": "tempo, onsets, tempogram", "harmony": "chroma, tonnetz", "timbre": "MFCCs, spectral shape",
               "dynamics": "RMS level", "texture": "spectral contrast, zero crossings", "repetition": "chroma lag similarity"}
@@ -34,7 +34,7 @@ DEFAULTS = {"order": "Original", "layout": "Raster", "seed": 42, "columns": 4, "
 
 def render_fingerprint(heading, label, values, missing, key):
     """Query and selected-song strips share the same scale, groups and legend."""
-    with st.container(key=key):
+    with st.expander("Query representation" if heading == "Query fingerprint" else heading, expanded=heading == "Query fingerprint"), st.container(key=key):
         st.markdown(f"**{heading}**")
         st.image(hc.fingerprint_image(values, missing), width="stretch")
         st.caption(label, help="Blue = below corpus average; red = above; grey = imputed. "
@@ -84,7 +84,7 @@ def render(explorer, dataset_status):
         st.session_state._playback_epoch = uuid.uuid4().hex
 
     # Query inputs above the grid: library song or uploaded audio.
-    with st.container(border=True, key="hc_search_bar"):
+    with query_panel("hc_search_bar"):
         st.markdown("### Find music")
         mode = st.radio("Search method", ["Library song", "Audio file"], horizontal=True, key="hc_mode",
                         label_visibility="collapsed")
@@ -132,20 +132,9 @@ def render(explorer, dataset_status):
         except (ValueError, OSError, RuntimeError) as exc:
             st.info(f"Query preview unavailable: {exc}")
 
-    # Sidebar: group weights, attribute ranges, metadata filter and grid layout.
-    with st.sidebar:
-        st.header("Handcrafted controls")
-        with st.expander("How these controls work"):
-            st.markdown("**Weights** decide which acoustic properties matter when matching the query. "
-                        "They are relative: doubling every weight gives the same ranking. Zero ignores a group. "
-                        "Press **Apply weights** to update distances; at least one weight must stay positive.")
-            st.markdown("**Attribute ranges** restrict which songs can appear, using measured values such as BPM. "
-                        "Enable a checkbox to set its range. Ranges, metadata and genre filters apply immediately, "
-                        "before choosing the top matches; they do not change the query fingerprint.")
-            st.markdown("**Track ordering** chooses Original, seeded Random or query Similarity. "
-                        "**Grid traversal** only changes tile placement. **Matches** sets the number of query results; "
-                        "**Tracks per page** sets page size. **Random seed** makes Random order repeatable. "
-                        "Distances are lower for closer matches and are not probabilities.")
+    collection_controls(explorer, state, "hc_", reset_controls, "Reset query and filters", matches=True)
+    weights_panel, ranges_panel = st.columns(2)
+    with weights_panel, st.expander("Matching weights", expanded=False):
         with st.form("hc_weights_form"):
             proposed = {g: st.slider(f"{g.title()} — {GROUP_HELP[g]}", 0.0, 3.0, float(state["weights"][g]), 0.25,
                                      key=f"hc_w_{g}", help=GROUP_EXPLANATION[g]) for g in hc.GROUPS}
@@ -156,6 +145,7 @@ def render(explorer, dataset_status):
                     state["weights"] = proposed
         total = sum(state["weights"].values())
         st.caption("Effective: " + ", ".join(f"{g} {w / total:.0%}" for g, w in state["weights"].items()))
+    with ranges_panel:
         with st.expander("Attribute ranges (raw values)", expanded=bool(state["attribute_ranges"])):
             ranges = {}
             for label, name in hc.ATTRIBUTES.items():
@@ -167,21 +157,6 @@ def render(explorer, dataset_status):
                     ranges[label] = st.slider(f"{label} range", low, high, tuple(map(float, current)), key=f"hc_r_{name}")
             if ranges != state["attribute_ranges"]:
                 state["attribute_ranges"], state["page"] = ranges, 1
-        state["metadata_filter"] = st.text_input("Filter metadata", value=state["metadata_filter"], key="hc_filter",
-                                                 placeholder="Artist, title or tags")
-        tags = {value: label for label, value in explorer.tag_choices("Genre")}
-        state["tag"] = st.selectbox("Genre", list(tags), format_func=tags.get, key="hc_tag",
-                                    index=list(tags).index(state["tag"]) if state["tag"] in tags else 0)
-        with st.expander("Grid layout", expanded=True):
-            orders = ORDERS if state["query"] else [o for o in ORDERS if o != "Similarity"]
-            if st.session_state.hc_order not in orders:
-                st.session_state.hc_order = "Original"
-            state["order"] = st.selectbox("Track ordering", orders, key="hc_order")
-            state["layout"] = st.selectbox("Grid traversal", LAYOUTS, index=LAYOUTS.index(state["layout"]), key="hc_layout")
-            state["k"] = st.select_slider("Matches", [8, 16, 32, 64], value=state["k"], key="hc_k")
-            state["page_size"] = st.select_slider("Tracks per page", [8, 16, 32, 64], value=state["page_size"], key="hc_page_size")
-            state["seed"] = st.number_input("Random seed", value=int(state["seed"]), step=1, key="hc_seed")
-        st.button("Reset query and filters", width="stretch", key="hc_reset", on_click=reset_controls)
 
     # One ordering + one shared renderer for every layout.
     try:
@@ -190,7 +165,7 @@ def render(explorer, dataset_status):
         state["page"] = max(1, min(int(state["page"]), pages))
         grid = render_grid(explorer.tracks, ids, int(state["columns"]), state["layout"], state["page"],
                            page_size=int(state["page_size"]), selected_id=state["selected_id"], matches=matches,
-                           show_scores=False, tile_controls=True)
+                           show_scores=False, tile_controls=True, show_path=state.get("show_path", False))
     except (ValueError, OSError, RuntimeError) as exc:
         st.error(str(exc))
         return

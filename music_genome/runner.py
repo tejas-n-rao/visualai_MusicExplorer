@@ -11,7 +11,7 @@ def run(dataset):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("task", choices=["extract", "validate", "serve", "browser", "native", "gradio", "diagnose",
                                            "spectro-extract", "spectro-gradio", "spectro-native",
-                                           "spectro-analysis"])
+                                           "spectro-analysis", "spectro-validate", "spectro-browser"])
     args, extra = parser.parse_known_args()
     environment = {**os.environ, "MUSIC_GENOME_DATA": f"data/{dataset}",
                    "MUSIC_GENOME_CACHE": f"cache/{dataset}", "HF_HUB_OFFLINE": "1"}
@@ -26,6 +26,8 @@ def run(dataset):
                 "spectro-gradio": ["app_gradio_spectrogram.py"],
                 "spectro-native": ["app_native_spectrogram.py"],
                 "spectro-analysis": ["scripts/spectro_analysis.py"],
+                "spectro-validate": ["scripts/validate_spectrograms.py"],
+                "spectro-browser": ["scripts/check_spectrogram_ui.py"],
                 "serve": ["-m", "streamlit", "run", "app_streamlit.py", "--server.address", "127.0.0.1",
                           "--server.port", "8502", "--server.headless", "true"]}
     try:

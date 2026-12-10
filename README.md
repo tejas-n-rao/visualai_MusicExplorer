@@ -8,9 +8,9 @@ A shared music explorer comparing foundation-model embeddings, measured audio de
 | --- | --- | --- |
 | **1 — Tejas Rao** | CLAP/MERT, common dataset/controller/grid/playback, shared Streamlit UI and representation Atlas | [Person 1 README](README_PERSON_1.md) |
 | **2 — Aryan** | 115 interpretable audio descriptors, weighted group distances and attribute queries | [Person 2 README](README_PERSON_2.md) |
-| **3 — Vedant** | STFT/Mel/CQT pictures, HOG/LBP spaces, spectrogram thumbnails, CSLS and analysis | [Person 3 branch guide](https://github.com/tejas-n-rao/visualai_MusicExplorer/blob/feature/person-3-spectrogram/docs/SPECTROGRAM.md) |
+| **3 — Vedant** | STFT/Mel/CQT pictures, HOG/LBP, pixel/PCA descriptors, spectrogram thumbnails and analysis | [Person 3 README](README_PERSON_3.md) |
 
-[CONTRIBUTIONS.md](CONTRIBUTIONS.md) maps files to contributors and identifies extensions to shared files. Person 3's implementation is maintained on `feature/person-3-spectrogram`; its local guide is `docs/SPECTROGRAM.md` when that branch is checked out.
+[CONTRIBUTIONS.md](CONTRIBUTIONS.md) maps files to contributors and identifies extensions to shared files. Person 3's implementation is maintained on `feature/person-3-spectrogram`; its guide and file attribution are in [README_PERSON_3.md](README_PERSON_3.md).
 
 ## Setup
 
@@ -37,16 +37,21 @@ Already downloaded audio is reused. Do not delete `data/` or `cache/` when chang
 .venv/bin/python scripts/handcrafted.py extract --workers 4
 .venv/bin/python scripts/handcrafted.py validate
 
-# Shared representation maps
-.venv/bin/python scripts/prepare_atlas.py --representations CLAP Handcrafted
+# Maps for the representations built above
+.venv/bin/python scripts/prepare_atlas.py --representations CLAP MERT Handcrafted
 ```
 
 The FMA runner expects downloaded model weights and loads offline. For first-time checkpoint acquisition, use `.venv/bin/python extract_features.py --model CLAP` and `--model MERT` with network access. Checkpoint revisions are pinned. Extraction resumes saved work; `--rebuild` explicitly recomputes it.
 
-On Person 3's branch, prepare its six spaces with:
+On Person 3's branch, prepare its twelve transform/descriptor spaces with:
 
 ```bash
 .venv/bin/python scripts/fma.py spectro-extract --workers 4
+.venv/bin/python scripts/fma.py spectro-validate
+# Existing image caches can add just the new options:
+.venv/bin/python scripts/fma.py spectro-extract --features-only --descriptors pixels pca
+# Prepare all fifteen representations after their feature caches exist.
+.venv/bin/python scripts/prepare_atlas.py
 ```
 
 Generated features, model weights and audio stay local. Fetching a collaborator's code does not fetch their feature caches. The shared 32-track pilot remains available through `scripts/fma_pilot.py`; handcrafted preparation selects it with `--dataset fma_pilot`.
@@ -63,9 +68,11 @@ Open **http://127.0.0.1:8502**.
 | --- | --- |
 | Querying / Exploring → Foundation models | CLAP descriptions, library/upload audio queries, tile playback and side-panel cosine scores |
 | Querying / Exploring → Handcrafted | Weighted descriptor queries, attribute ranges and separate query/result fingerprints |
-| Querying / Exploring → Spectrogram | Person 3's transform/descriptor queries and spectrogram thumbnails on its feature branch |
-| Embedding Atlas | CLAP/Handcrafted selector, UMAP/t-SNE, automatic source-genre colours, clickable thumbnails and audio |
+| Querying / Exploring → Spectrogram | STFT/PCA by default; HOG/LBP and direct pixels selectable, with visible query spectrograms and tile playback |
+| Embedding Atlas | CLAP/MERT/Handcrafted and all spectrogram spaces, UMAP/t-SNE, genre colours, thumbnails and audio |
 | Embedding EDA | Reserved integration point |
+
+Spectrogram is the first querying subtab. All three explorers use the same full-width workspace with independent Collection, Grid layout and Layout experiments panels. **Enter fullscreen** includes the app’s menus and panels; use **Exit fullscreen** or Esc to return. Search inputs and query representations can collapse without resetting the query. Spectrogram tiles contain only the picture; song names and playback appear on hover or keyboard focus, and remain available on touch screens.
 
 Inactive views skip expensive work. Query-reference controls stay beside inputs, and tiles provide their own playback controls. The shared grid offers original/random/similarity order and raster/Hilbert/zigzag/spiral traversal. Collection filters, comparison, pagination and CSV/PNG exports remain available. Explanations live in tooltips or collapsed help.
 
@@ -95,9 +102,29 @@ kill -TERM <PID>
 | Query, grids, playback | `explorer.py`, `similarity.py`, `grid.py`, `exports.py`, `playback.py`, `tile_player.py`, `tile_player_assets/` | Person 1 base; Person 3 extends shared adapters for its spaces |
 | Handcrafted | `handcrafted.py`, `ui/handcrafted.py`, `scripts/handcrafted.py`, `tests/test_handcrafted.py` | Person 2 base; Person 1 adds full-catalog/UI integration and query fingerprints |
 | Atlas | `atlas_sources.py`, `projections.py`, `atlas_media.py`, `ui/atlas.py`, Atlas scripts/tests | Person 1 shared integration |
+| Panel workspace | `ui/workspace.py`, `ui/fullscreen.js`, `scripts/check_workspace.py` | Person 1 shared UI integration for all three prongs |
 | Spectrograms | `music_genome/spectro/`, `ui/spectrogram.py`, `extract_spectrograms.py`, spectrogram apps/scripts/tests/docs | Person 3 on its feature branch |
 
 Paths in this table are relative to `music_genome/` unless otherwise qualified. The [detailed contribution map](CONTRIBUTIONS.md) lists complete paths and shared-file changes.
+
+## Person 3 contribution files
+
+| Files | Contribution |
+| --- | --- |
+| `music_genome/spectro/transforms.py` | Person 3: STFT/Mel/CQT numerical tensors and frozen audio preparation |
+| `music_genome/spectro/descriptors.py` | Person 3: HOG/LBP; later shared integration: direct-pixel/PCA descriptors |
+| `music_genome/spectro/pca.py` | Shared integration: corpus-fitted PCA descriptor, preserving ≥95% variance of the full canonical tensor |
+| `music_genome/spectro/store.py` | Person 3 cache/query adapters, extended with fitted PCA model persistence |
+| `music_genome/spectro/display.py`, `music_genome/spectro/native_audio.py` | Person 3: spectrogram thumbnails/plots and native playback |
+| `music_genome/ui/spectrogram.py` | Person 3 view, extended with main styling and separate visible query pictures |
+| `extract_spectrograms.py` | Person 3 extraction; extended with feature-only reuse and descriptor selection |
+| `app_gradio_spectrogram.py`, `app_native_spectrogram.py` | Person 3's additional UI adapters |
+| `music_genome/spectro/analysis.py`, `scripts/spectro_analysis.py` | Person 3 analysis tooling; PCA perturbations reuse the reference model |
+| `scripts/validate_spectrograms.py`, `scripts/check_spectrogram_ui.py` | Shared integration: complete-cache and live-browser checks |
+| `tests/test_spectrogram.py`, `tests/test_spectrogram_interfaces.py`, `tests/test_spectro_analysis.py` | Person 3 tests plus later integration/PCA/query-picture checks |
+| `README_PERSON_3.md`, `docs/SPECTROGRAM*.md`, `docs/images/spectro_analysis_*.png` | Individual guide and original study/figures; the original six-space study predates PCA/pixels |
+
+Full attribution, including Person 3's extensions to the common controller/grid/ranking modules, is in [Person 3's README](README_PERSON_3.md) and [CONTRIBUTIONS.md](CONTRIBUTIONS.md). PCA is used as a retrieval vector; the Atlas plotting layouts are separate. All new descriptors are built for the same 7,987 valid spectrogram songs.
 
 ## Validation and interpretation
 
@@ -119,3 +146,5 @@ Scores have representation-specific meanings: foundation models use cosine; hand
 Work on individual feature branches and review shared-core changes before integration. Reuse the common ID, filtering, ordering, traversal, hit mapping and playback functions. Each student owns their method and individual report; shared infrastructure is not an independent contribution by all three. Follow [COLLABORATOR_NOTES.md](COLLABORATOR_NOTES.md) and the [project brief](Music_Genome_Project_Brief.md).
 
 FMA metadata is CC BY 4.0; audio has track-specific licences preserved in the manifest. [Official FMA source](https://github.com/mdeff/fma). Keep local audio/model caches out of Git and preserve attribution. Individual perceptual evaluations, reports and showcase submissions remain the collaborators' responsibility.
+
+On the local Person 3 branch, the full spectrogram extraction is complete: 7,987 valid songs per transform, with one near-silent catalog clip recorded as unavailable. STFT + PCA (95% variance) is the default in **Querying / Exploring → Spectrogram**. The original audio and the other representation caches remain intact. See [the spectrogram guide](docs/SPECTROGRAM.md).

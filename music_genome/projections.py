@@ -8,12 +8,13 @@ import numpy as np
 
 from .dataset import manifest_fingerprint
 from .settings import CACHE
+from .atlas_sources import REPRESENTATIONS
 
 
 def projection_spec(tracks, matrix, config, method, seed=42, neighbors=15, min_dist=.1, perplexity=30):
     """Tie coordinates to exact vectors, IDs, algorithm settings and dependencies."""
-    if config.get("model") not in ("CLAP", "Handcrafted") or method not in ("UMAP", "t-SNE"):
-        raise ValueError("Choose UMAP or t-SNE for CLAP or Handcrafted.")
+    if config.get("model") not in REPRESENTATIONS or method not in ("UMAP", "t-SNE"):
+        raise ValueError("Choose UMAP or t-SNE for a registered Atlas representation.")
     if len(tracks) < 4 or matrix.ndim != 2 or matrix.shape[0] != len(tracks) or not np.isfinite(matrix).all():
         raise ValueError("A projection needs at least four aligned, finite feature rows.")
     params = {"neighbors": min(int(neighbors), len(tracks) - 1), "min_dist": float(min_dist)} if method == "UMAP" else {

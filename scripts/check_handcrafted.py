@@ -42,6 +42,7 @@ def main():
         expect(query.get_by_text(track.label, exact=True)).to_be_visible()
         reference_image = query.locator("img").get_attribute("src")
         check_reference_preview(page, expect, track.track_id)
+        page.locator("summary").filter(has_text="Selected song fingerprint").click()
         expect(selected.locator("img")).to_be_visible()
         assert query.locator("img").get_attribute("src") == reference_image
         page.screenshot(path=str(ROOT / "docs/images/handcrafted_query.png"), full_page=True)

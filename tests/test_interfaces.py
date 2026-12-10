@@ -56,9 +56,11 @@ def test_streamlit_canvas_query_layout_and_reset(tracks, monkeypatch):
     explorer.features["CLAP"] = normalise(np.random.default_rng(42).normal(size=(20, 8))), {}
     monkeypatch.setattr(controller, "Explorer", lambda catalog=None: explorer)
     monkeypatch.setattr(dataset, "load_manifest", lambda: tracks)
-    app = AppTest.from_file(str(ROOT / "app_streamlit.py")).run(timeout=30)
+    app = AppTest.from_file(str(ROOT / "app_streamlit.py"))
+    app.session_state["representation_tab"] = "Foundation models"
+    app.run(timeout=30)
     assert not app.exception
-    assert len([node for node in app if getattr(node, "type", "") == "bidi_component"]) == 3
+    assert len([node for node in app if getattr(node, "type", "") == "bidi_component"]) == 4
     assert len(app.get("audio")) == 0 and len(app.get("imgs")) == 0
     app.radio[0].set_value("Library song").run()
     next(box for box in app.selectbox if box.label == "Choose a library song").select(tracks[0].track_id)
@@ -67,9 +69,9 @@ def test_streamlit_canvas_query_layout_and_reset(tracks, monkeypatch):
     assert app.session_state["view"]["order"] == "Similarity"
     assert app.session_state["view"]["selected_id"] == tracks[0].track_id
     assert len(app.dataframe[0].value) == 8
-    app.text_input(key="foundation_filter_metadata").set_value("no matching song 7654321").run()
+    app.text_input(key="ui_filter").set_value("no matching song 7654321").run()
     assert app.session_state["view"]["metadata_filter"] == "no matching song 7654321"
-    app.text_input(key="foundation_filter_metadata").set_value("").run()
+    app.text_input(key="ui_filter").set_value("").run()
     assert app.session_state["view"]["metadata_filter"] == ""
     assert len(app.dataframe[0].value) == 8
     next(box for box in app.selectbox if box.label == "Grid traversal").select("Hilbert").run()
@@ -91,7 +93,7 @@ def test_streamlit_canvas_query_layout_and_reset(tracks, monkeypatch):
     assert not app.exception
     assert app.session_state["view"]["compare"]
     assert app.session_state["view"]["query"]["value"] == tracks[-1].track_id
-    assert len([node for node in app if getattr(node, "type", "") == "bidi_component"]) == 4
+    assert len([node for node in app if getattr(node, "type", "") == "bidi_component"]) == 5
     next(button for button in app.button if button.label == "Shuffle again").click().run()
     assert not app.exception
     assert app.session_state["view"]["order"] == "Random"
@@ -116,7 +118,9 @@ def test_streamlit_tabs_skip_inactive_views_and_retain_foundation_query(tracks, 
     monkeypatch.setattr(dataset, "load_manifest", lambda: tracks)
     calls = []
     monkeypatch.setattr(atlas, "render", lambda value: calls.append(value))
-    app = AppTest.from_file(str(ROOT / "app_streamlit.py")).run(timeout=30)
+    app = AppTest.from_file(str(ROOT / "app_streamlit.py"))
+    app.session_state["representation_tab"] = "Foundation models"
+    app.run(timeout=30)
     app.radio[0].set_value("Library song").run()
     next(box for box in app.selectbox if box.label == "Choose a library song").select(tracks[0].track_id)
     next(button for button in app.button if button.label == "Find similar").click().run()
@@ -129,7 +133,7 @@ def test_streamlit_tabs_skip_inactive_views_and_retain_foundation_query(tracks, 
     app.session_state["representation_tab"] = "Spectrogram"
     app.run()
     assert not app.exception and not calls
-    assert app.session_state["spectro_view"]["model"] == "mel_hog"
+    assert app.session_state["spectro_view"]["model"] == "stft_pca"
     assert any("extract_spectrograms.py" in node.value for node in app.code)
     assert dict(app.session_state["view"]["query"]) == query
     app.session_state["main_tab"] = "Embedding Atlas"

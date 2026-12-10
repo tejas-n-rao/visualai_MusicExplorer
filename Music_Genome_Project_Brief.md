@@ -346,3 +346,13 @@ Stop the current Streamlit processes during this reorganization. `python scripts
 ### Readmes and default Atlas colours
 
 Use `README.md` as the shared project guide, `README_PERSON_1.md` for foundation/shared work, `README_PERSON_2.md` for the exact handcrafted representation structure, and `CONTRIBUTIONS.md` for file attribution including shared-file extensions. Preserve each collaborator's original commit history when integrating branches. Atlas defaults to colouring points by the supplied top-level genre in every representation and projection; keep the complete genre list as metadata.
+
+### Spectrogram query picture and tensor descriptors
+
+In the Spectrogram subtab, show the active library/upload query's spectrogram beside its reference controls, retaining it when a result is selected. Offer direct spectrogram-intensity pixels and corpus-fitted PCA beside HOG/LBP. PCA should reduce the complete canonical numerical tensor to a one-dimensional feature vector retaining at least 95% of reference variance; use the same frozen mean/basis for queries. This PCA is a retrieval representation, separate from 2D Atlas layout. Document Person 3's representations and file contributions in `README_PERSON_3.md` and the shared project README.
+
+### Panel workspace and complete representation Atlas
+
+Place Spectrogram first under Querying / Exploring. Use a shared full-width explorer with independent Collection, Grid layout and Layout experiments panels, including the same raster/Hilbert/zigzag/spiral functions in every prong. Support browser fullscreen with usable controls and dropdowns. Query input panels and query pictures/fingerprints can collapse while retaining the active query and reference player.
+
+Spectrogram grid thumbnails contain only the spectrogram; name/artist and play/pause/stop appear as a hover or keyboard-focus overlay, with touch access retained. Atlas includes MERT and all twelve spectrogram feature spaces alongside CLAP and Handcrafted, using the same source/projection/media pipeline, automatic genre colours and correct transform thumbnails. Preserve downloaded data and existing feature caches while preparing new local projection caches.

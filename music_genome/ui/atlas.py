@@ -3,8 +3,10 @@ import pandas as pd
 import streamlit as st
 
 from ..atlas_media import start_media_server
-from ..atlas_sources import REPRESENTATIONS, load_representation
+from ..atlas_sources import REPRESENTATIONS, load_representation, representation_label
 from ..projections import compute_projection, load_projection, projection_path, projection_spec
+from ..spectro import store as spectrograms
+from ..spectro.display import card_renderer
 
 
 @st.cache_resource
@@ -15,7 +17,12 @@ def representation_source(name, tracks):
 
 
 @st.cache_resource
-def media_server(tracks):
+def media_server(tracks, transform=None):
+    """Share one metadata server and one per transform; fetch pictures only on demand."""
+    if transform:
+        images = spectrograms.load_images(transform, tracks)
+        return start_media_server(tuple(track for track in tracks if track.track_id in images),
+                                  thumbnail=card_renderer(transform, images))
     return start_media_server(tracks)
 
 
@@ -48,11 +55,12 @@ def atlas_state(styles):
 
 
 def render(explorer):
-    from embedding_atlas.streamlit import embedding_atlas
+    from ..atlas_component import embedding_atlas
 
-    # Both representations use the same map, cache and point-media pipeline.
+    # Every representation uses the same map, cache and point-media pipeline.
     source_control, method_control = st.columns(2, vertical_alignment="bottom")
-    name = source_control.selectbox("Representation", REPRESENTATIONS, key="atlas_representation")
+    name = source_control.selectbox("Representation", REPRESENTATIONS, format_func=representation_label,
+                                   key="atlas_representation")
     method = method_control.radio("Projection", ["UMAP", "t-SNE"], horizontal=True, key="atlas_method")
     with st.expander("Projection settings"):
         with st.form("atlas_settings"):
@@ -64,12 +72,12 @@ def render(explorer):
             else:
                 perplexity = st.slider("Perplexity", 5, 80, 30)
             recompute = st.form_submit_button("Apply projection settings")
-        st.caption("CLAP: cosine. Handcrafted: Euclidean on the frozen standardised features. "
+        st.caption("CLAP, MERT and spectrograms: cosine. Handcrafted: Euclidean on the frozen standardised features. "
                    "Query weights apply in Handcrafted search. Two-dimensional distances are approximate.")
     # Reuse validated reference features and matching coordinate caches.
-    tracks = tuple(explorer.tracks)
+    catalog = tuple(explorer.tracks)
     try:
-        tracks, matrix, config = representation_source(name, tracks)
+        tracks, matrix, config = representation_source(name, catalog)
         spec = projection_spec(tracks, matrix, config, method, seed, neighbors, min_dist, perplexity)
         path = projection_path(spec)
         if not path.exists() and not recompute:
@@ -81,7 +89,8 @@ def render(explorer):
                 xy = compute_projection(tracks, matrix, spec)
         else:
             xy = load_projection(path, tracks, spec)
-        server = media_server(tracks)
+        transform = spectrograms.split(name)[0] if name in spectrograms.REPRESENTATIONS else None
+        server = media_server(catalog, transform)
     except (ValueError, OSError) as exc:
         st.error(str(exc))
         return

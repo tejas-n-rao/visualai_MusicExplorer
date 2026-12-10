@@ -11,7 +11,7 @@ from urllib.parse import unquote, urlparse
 from .grid import metadata_card
 
 
-def media_handler(tracks):
+def media_handler(tracks, thumbnail=metadata_card):
     lookup = {track.track_id: track for track in tracks}
 
     class Handler(BaseHTTPRequestHandler):
@@ -33,7 +33,7 @@ def media_handler(tracks):
             try:
                 if parts[0] == "thumbnail":
                     buffer = io.BytesIO()
-                    metadata_card(track).save(buffer, format="PNG")
+                    thumbnail(track).save(buffer, format="PNG")
                     stream, mime = io.BytesIO(buffer.getvalue()), "image/png"
                     size = len(buffer.getvalue())
                 else:
@@ -81,9 +81,9 @@ def media_handler(tracks):
     return Handler
 
 
-def start_media_server(tracks):
+def start_media_server(tracks, thumbnail=metadata_card):
     """One loopback-only daemon thread, owned by the Streamlit process."""
-    server = ThreadingHTTPServer(("127.0.0.1", 0), media_handler(tracks))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), media_handler(tracks, thumbnail))
     Thread(target=server.serve_forever, daemon=True, name="atlas-media").start()
     atexit.register(server.server_close)
     return server
