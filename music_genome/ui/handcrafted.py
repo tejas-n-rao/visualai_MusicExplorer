@@ -204,9 +204,9 @@ def render(explorer, dataset_status):
             track = explorer.lookup[selected]
             st.markdown(f"**{track.label}**")
             st.caption(f"{track.artist or 'Artist unavailable'} · {', '.join(track.genre_tags or ()) or 'no genre'}")
-            if st.button("Find similar to this", key="hc_find_selected", width="stretch"):
-                set_query("example", selected)
-                st.rerun()
+            # Callback runs before widgets are drawn, so it may change the hc_order dropdown's value.
+            st.button("Find similar to this", key="hc_find_selected", width="stretch",
+                      on_click=set_query, args=("example", selected))
             if selected in parts:
                 st.caption("Distance by group", help="Weighted contributions sum to the total distance.")
                 st.dataframe([{"Group": g, "Contribution": parts[selected][g]} for g in hc.GROUPS], hide_index=True,
