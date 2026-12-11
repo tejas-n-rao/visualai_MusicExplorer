@@ -204,3 +204,21 @@ Tejas/Codex shared integration adds `music_genome/ui/workspace.py`, `music_genom
 `music_genome/atlas_sources.py`, `projections.py`, `atlas_media.py`, `ui/atlas.py`, `scripts/prepare_atlas.py`, `scripts/check_atlas.py` and Atlas/interface tests extend the common map pipeline to MERT and all spectrogram descriptors. This is shared UI/map integration over each person's existing feature extractor, not new authorship of those representations.
 
 `music_genome/atlas_component.py` and `music_genome/atlas_assets/preview.css` are shared integration styling for translucent, offset point previews. They reuse the official Atlas component and its placement logic across every representation, leaving feature tensors and source thumbnails unchanged.
+
+## Foundation Analysis and analysis router
+
+Tejas/Codex adds `music_genome/analysis/foundation/{metrics,language,ui}.py`, `scripts/analyse_foundation.py`, `scripts/check_analysis.py`, `tests/test_foundation_analysis.py` and `docs/FOUNDATION_ANALYSIS.md`. Geometry, full-catalog retrieval/hubness, artist-disjoint prediction and CLAP language correspondence use existing frozen feature caches. Person 2’s comparison/ablation code moves into separate comparison/handcrafted analysis folders, retaining compatibility imports and original attribution. Its comparison now uses a declared seeded 1,500-song sample to bound memory. The common router is `ui/eda.py`; fullscreen controls were removed from the workspace.
+
+## Foundation semantic and listening experiments
+
+Shared Tejas/Codex integration adds `analysis/foundation/experiments.py`, `semantic.py`, `lab_ui.py`, `charts.py` and `scripts/analyse_experiments.py`. It reorganises the Analysis router into Foundation models → CLAP/MERT, handcrafted ablation, and comparison last; labels plot axes; refines metric help; and removes duplicate summaries. New planted tests verify waypoint retention, no reused bridge songs, normalised interpolation, semantic steering, source-file preservation and crossfade length. The prepared English text bank and centering reports reuse frozen reference representations. Playback consists of retrieved original recordings and explicitly labelled waveform crossfades, not generated music.
+
+## Listening preview comparison
+
+Tejas/Codex adds matched seeded random routes, waypoint/source previews, separate navigation/steering tabs, and a shared audio-clock timeline component under `analysis/foundation/`. `experiments.montage_with_timeline` keeps audio construction and displayed track intervals consistent; pure tests verify random-control endpoints, repeatability and exact sample timing. Both comparison players reuse `timeline_player.py` and its scoped assets.
+
+The listening-table follow-up adds `analysis/foundation/recording_table.py` and `player_assets/table.{js,css}` as a shared inline preview adapter over the existing browser audio controller. Waypoints, results and random controls reuse it; automatic montage caching and collapsible math remain in `lab_ui.py`.
+
+The steering refinement expands the cached CLAP contrast bank to 16 bidirectional pairs, adds `semantic.direction_prompts`, includes orientation in result identity, and removes foundation geometry/neighbourhood/centering panels and their preparation work. Reverse uses the negative of the same cached direction; it does not fit a new axis. Tests and the browser checker cover sign reversal, new prompts, stale-result invalidation and panel removal.
+
+`music_genome/ui/song_picker.py` unifies metadata autocomplete across Streamlit query and analysis song inputs. `experiments.path_targets` and `route_scores` share the intermediate path used to plot guided/random cosine fit; the lab also shows those scores in random-route rows.

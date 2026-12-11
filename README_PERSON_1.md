@@ -54,7 +54,7 @@ The FMA runner loads model weights offline from the shared local Hugging Face ca
 
 The grid uses one shared ordering/placement pipeline for original, random and similarity order, with raster, Hilbert, zigzag and spirals. Changing traversal does not change retrieval. Query and tile playback share one audio controller, and the query reference remains available while inspecting another result.
 
-Atlas uses CLAP/MERT and spectrogram cosine projections, and Handcrafted Euclidean projections of their reference features. Source top-level genre controls point colour automatically; metadata does not create the representation. Clicking a point shows its matching thumbnail and playback; spectrogram spaces show the selected transform’s image. The shared panel/fullscreen workspace is in `ui/workspace.py` and `ui/fullscreen.js`.
+Atlas uses CLAP/MERT and spectrogram cosine projections, and Handcrafted Euclidean projections of their reference features. Source top-level genre controls point colour automatically; metadata does not create the representation. Clicking a point shows its matching thumbnail and playback; spectrogram spaces show the selected transform’s image. The shared panel workspace is in `ui/workspace.py`.
 
 Raw cosine values are not confidence percentages. MERT has a high different-song baseline on this corpus (sampled median about 0.816). [Measured diagnostic](docs/SIMILARITY_DIAGNOSTIC.md). Implementation tests and excerpt self-retrieval do not establish perceptual retrieval quality.
 

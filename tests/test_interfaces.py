@@ -60,7 +60,7 @@ def test_streamlit_canvas_query_layout_and_reset(tracks, monkeypatch):
     app.session_state["representation_tab"] = "Foundation models"
     app.run(timeout=30)
     assert not app.exception
-    assert len([node for node in app if getattr(node, "type", "") == "bidi_component"]) == 4
+    assert len([node for node in app if getattr(node, "type", "") == "bidi_component"]) == 3
     assert len(app.get("audio")) == 0 and len(app.get("imgs")) == 0
     app.radio[0].set_value("Library song").run()
     next(box for box in app.selectbox if box.label == "Choose a library song").select(tracks[0].track_id)
@@ -93,7 +93,7 @@ def test_streamlit_canvas_query_layout_and_reset(tracks, monkeypatch):
     assert not app.exception
     assert app.session_state["view"]["compare"]
     assert app.session_state["view"]["query"]["value"] == tracks[-1].track_id
-    assert len([node for node in app if getattr(node, "type", "") == "bidi_component"]) == 5
+    assert len([node for node in app if getattr(node, "type", "") == "bidi_component"]) == 4
     next(button for button in app.button if button.label == "Shuffle again").click().run()
     assert not app.exception
     assert app.session_state["view"]["order"] == "Random"
@@ -139,7 +139,7 @@ def test_streamlit_tabs_skip_inactive_views_and_retain_foundation_query(tracks, 
     app.session_state["main_tab"] = "Embedding Atlas"
     app.run()
     assert not app.exception and calls == [explorer]
-    app.session_state["main_tab"] = "Embedding EDA"
+    app.session_state["main_tab"] = "Analysis"
     app.run()
     assert not app.exception and len(calls) == 1
     app.session_state["main_tab"] = "Querying / Exploring"

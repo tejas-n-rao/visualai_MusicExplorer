@@ -356,3 +356,11 @@ In the Spectrogram subtab, show the active library/upload query's spectrogram be
 Place Spectrogram first under Querying / Exploring. Use a shared full-width explorer with independent Collection, Grid layout and Layout experiments panels, including the same raster/Hilbert/zigzag/spiral functions in every prong. Support browser fullscreen with usable controls and dropdowns. Query input panels and query pictures/fingerprints can collapse while retaining the active query and reference player.
 
 Spectrogram grid thumbnails contain only the spectrogram; name/artist and play/pause/stop appear as a hover or keyboard-focus overlay, with touch access retained. Atlas includes MERT and all twelve spectrogram feature spaces alongside CLAP and Handcrafted, using the same source/projection/media pipeline, automatic genre colours and correct transform thumbnails. Preserve downloaded data and existing feature caches while preparing new local projection caches.
+
+### Analysis workspace
+
+Rename Embedding EDA to Analysis and provide lazy CLAP, MERT, Representation comparison and Handcrafted ablation subtabs. Foundation studies include original-space geometry, exact full-catalog genre neighbours and hubness, a fixed artist-disjoint genre probe, and CLAP-only English text/audio correspondence with explicit prompt templates and qualitative listening examples. Add concise metric/scope help to every analysis section. Separate study folders own pure computation and UI; retain already modular spectrogram studies and compatibility imports for existing work. Remove the fullscreen button while retaining the panel workspace.
+
+### Foundation analysis refinement
+
+Nest CLAP/MERT within Foundation models in Analysis, with representation comparison last. Remove the MERT language tab; add explicit axes and technical, accessible metric help explaining the question, computation, interpretation and scope. Extend CLAP with controlled attribute contrasts, negation/composition stress tests and text-direction retrieval. Both models support a paired mean-centering study and listening bridges along interpolated vectors. Preserve source audio and distinguish retrieved/crossfaded playback from embedding decoding or new synthesis.

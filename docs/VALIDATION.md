@@ -61,3 +61,37 @@ Evidence: `cache/fma_small/workspace_validation.json`, `atlas_validation.json`, 
 ## Translucent Atlas previews
 
 The preview-style follow-up passed four live maps: CLAP and STFT PCA in UMAP and t-SNE. Browser checks verify thumbnail opacity 0.55, opaque parent controls, measured preview padding and that the selected dot lies outside the visible card with a four-pixel clearance. Point IDs, transform pixels, genre colours and play/pause/resume checks still pass, with no page errors. Explicit 176 × 176 display dimensions reserve the image space before loading, so late image decoding cannot expand the card over its anchor. The current `atlas_validation.json` and CLAP/STFT PCA screenshots record this focused run.
+
+## Analysis studies and modular routing
+
+The Analysis follow-up passes **130 tests, one native Tk skip**, with no broken requirements. New planted-data checks verify self exclusion, known-artist split disjointness, shared-space text/audio matching and both directions of genre/text evaluation. Chromium passed the Analysis router, absence of the fullscreen button, CLAP language results, MERT retrieval and artist probe, handcrafted ablation and representation comparison, with no page errors. Evidence is `cache/fma_small/analysis/browser_validation.json`, `docs/images/clap_language_analysis.png` and `docs/images/mert_analysis.png`.
+
+Full-catalog foundation computation completed offline on 7,988 original cached vectors per model. The provenance-checked report is `cache/fma_small/analysis/foundation.json`; methods, measured values and limitations are in [FOUNDATION_ANALYSIS.md](FOUNDATION_ANALYSIS.md). All 40,319 pre-existing data/cache files retained their size, modification time and inode; only new analysis artifacts were added. The earlier twelve-space comparison now states its seeded 1,500-song limit; the foundation neighbour/hubness study uses the full catalog. No claim of listening accuracy, multilingual capability or statistical significance follows from genre metrics alone.
+
+## Semantic experiments and listening lab
+
+The refinement passes **132 tests, one native Tk skip**. Planted checks establish endpoint/waypoint retention, no reused bridge recordings, unit-length interpolation, rejection of undefined opposite-vector midpoints, semantic steering at zero/nonzero strength, expected crossfade duration and unchanged source hashes. The pinned offline CLAP text bank and both 512-query centering interventions completed successfully.
+
+Chromium passed nested Foundation models → CLAP/MERT routing, CLAP language contrasts/composition, absence of the MERT language tab, centering results, retrieved bridges for both models, actual crossfaded WAV playback, persistent crossfade controls during CLAP steering, handcrafted ablation and representation comparison, with zero page errors. Comparison is last. Evidence remains `cache/fma_small/analysis/browser_validation.json`; the new listening screenshot is `docs/images/clap_listening_lab.png`. All 40,319 pre-existing data/cache files from the pre-pull inventory remain unchanged; only new analysis artifacts are outside that inventory.
+
+No embedding decoder or music generator was installed. The crossfaded audio is explicitly edited source excerpts, while vector interpolation and text directions select original library recordings. This does not validate perceptual transition quality or instrument/mood correctness. See the expanded [foundation analysis report](FOUNDATION_ANALYSIS.md) for methods and decoder feasibility sources.
+
+## Matched listening comparison and audio-clock timeline
+
+The preview follow-up passes **134 tests, one native Tk skip**. Pure tests verify repeatable random routes with identical endpoints, no repeated middle songs, exact WAV/interval duration agreement, and bounded short-track fades. Chromium passed source/waypoint previews, separate navigation/steering tabs, vector/random WAV playback, automatic mutual pause, midpoint crossfade gains (50% each), seek updates from overlap into solo playback, and the rest of the Analysis views, with no page errors. The screenshot is `docs/images/listening_comparison.png`.
+
+Both timelines are driven by each audio element’s currentTime and sample-derived intervals from the shared builder. Crossfade gains are linear amplitude contributions, not perceived loudness percentages. All 40,319 pre-existing data/cache files remain unchanged. The only new artifacts are analysis/UI validation outputs.
+
+## Inline recording previews
+
+The table-preview follow-up passed nine targeted foundation/interface tests and the full Analysis browser workflow. Browser checks cover real row play/pause for bridge and steered results, no standalone inspection selectors or preparation button, automatic comparison players, collapsible math, and synchronized crossfade gain/seek behaviour. Shared audio playback coordinates row previews and crossfade players. No extraction or reference-vector changes were needed.
+
+## Bidirectional steering and reduced foundation views
+
+The latest suite passes **135 tests, one native Tk skip**. The new test verifies all 16 prompt pairs reverse exactly by swapping the same vectors, and checks opposite signed directional preferences. The offline text bank was rebuilt for the expanded contrasts. Chromium passed both Reverse retrieval and a new Happy → sad contrast, verified stale results disappear on orientation changes, and confirmed Geometry, Neighbours & hubness and Centering experiment are absent. Listening comparisons, inline preview playback, language correspondence, artist probes and cross-prong comparison also pass, with no page errors. All 40,319 original data/cache files retain their size, modification time and inode.
+
+Fresh foundation preparation now computes the artist-disjoint probe and optional CLAP language analysis only; the semantic extension no longer computes centering. Historical geometry/retrieval results in earlier documentation or local reports remain archival and are not active panels.
+
+## Shared song search and random cosine plot
+
+The latest suite passes **136 tests, one native Tk skip**. New numerical checks compare each random-route score with a direct dot product against the shared target sequence, verify endpoint fit and reject mismatched route lengths. Chromium passed typing a song title and choosing its matching ID in Spectrogram, Foundation and Handcrafted query views, waypoint multiselect and steering. The guided/random target-fit plot, inline previews, automatic crossfades, seeking, reverse steering and other retained Analysis views also pass with zero page errors.

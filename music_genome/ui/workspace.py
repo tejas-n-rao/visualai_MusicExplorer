@@ -1,24 +1,9 @@
-"""Shared explorer panels and fullscreen controls for every representation."""
+"""Shared explorer panels for every representation."""
 from contextlib import contextmanager
-from pathlib import Path
 
 import streamlit as st
 
 from ..settings import LAYOUTS, ORDERS, TAG_GROUPS
-
-
-@st.cache_resource
-def fullscreen_component():
-    """Use the browser's fullscreen API on the whole workspace, including panels."""
-    return st.components.v2.component(
-        "music_genome.fullscreen", html='<button type="button">Enter fullscreen</button><span role="status"></span>',
-        css="button { padding: 9px 16px; border: 1px solid #516179; border-radius: 8px; background: #1c2b3d; color: #f0f5fa; cursor: pointer; font: 14px system-ui; } span { color: #c0cede; font: 12px system-ui; margin-left: 10px; }",
-        js=Path(__file__).with_name("fullscreen.js").read_text())
-
-
-def toolbar():
-    """The same fullscreen button remains available in every explorer view."""
-    fullscreen_component()(key="workspace_fullscreen", height="content")
 
 
 @contextmanager

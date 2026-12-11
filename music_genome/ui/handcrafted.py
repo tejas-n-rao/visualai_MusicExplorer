@@ -15,6 +15,7 @@ from music_genome import handcrafted as hc
 from music_genome.exports import grid_png
 from music_genome.grid import render_grid
 from music_genome.tile_player import render_canvas, render_query_preview
+from .song_picker import pick_song
 from .workspace import collection_controls, query_panel
 
 GROUP_HELP = {"rhythm": "tempo, onsets, tempogram", "harmony": "chroma, tonnetz", "timbre": "MFCCs, spectral shape",
@@ -92,10 +93,7 @@ def render(explorer, dataset_status):
             if mode == "Library song":
                 with st.form("hc_library", border=False):
                     field, action = st.columns([5, 1], vertical_alignment="bottom")
-                    labels = {track_id: label for label, track_id in explorer.song_choices()}
-                    song_id = field.selectbox("Choose a library song", list(labels), index=None,
-                                              format_func=labels.get, key="hc_song",
-                                              placeholder="Search by song, artist or track ID")
+                    song_id = pick_song(explorer,"Choose a library song","hc_song",container=field)
                     if action.form_submit_button("Find similar", type="primary", width="stretch"):
                         resolved = explorer.audio_query("Library song", song_id=song_id)
                         set_query(resolved["kind"], resolved["value"])

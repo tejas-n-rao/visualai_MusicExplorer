@@ -70,9 +70,9 @@ Open **http://127.0.0.1:8502**.
 | Querying / Exploring → Handcrafted | Weighted descriptor queries, attribute ranges and separate query/result fingerprints |
 | Querying / Exploring → Spectrogram | STFT/PCA by default; HOG/LBP and direct pixels selectable, with visible query spectrograms and tile playback |
 | Embedding Atlas | CLAP/MERT/Handcrafted and all spectrogram spaces, UMAP/t-SNE, genre colours, thumbnails and audio |
-| Embedding EDA | Reserved integration point |
+| Analysis | Foundation models → CLAP/MERT artist-disjoint probes and listening labs; CLAP language contrasts/steering; handcrafted ablation; representation comparison last |
 
-Spectrogram is the first querying subtab. All three explorers use the same full-width workspace with independent Collection, Grid layout and Layout experiments panels. **Enter fullscreen** includes the app’s menus and panels; use **Exit fullscreen** or Esc to return. Search inputs and query representations can collapse without resetting the query. Spectrogram tiles contain only the picture; song names and playback appear on hover or keyboard focus, and remain available on touch screens.
+Spectrogram is the first querying subtab. All three explorers use the same full-width workspace with independent Collection, Grid layout and Layout experiments panels. Search inputs and query representations can collapse without resetting the query. Spectrogram tiles contain only the picture; song names and playback appear on hover or keyboard focus, and remain available on touch screens.
 
 Inactive views skip expensive work. Query-reference controls stay beside inputs, and tiles provide their own playback controls. The shared grid offers original/random/similarity order and raster/Hilbert/zigzag/spiral traversal. Collection filters, comparison, pagination and CSV/PNG exports remain available. Explanations live in tooltips or collapsed help.
 
@@ -102,7 +102,7 @@ kill -TERM <PID>
 | Query, grids, playback | `explorer.py`, `similarity.py`, `grid.py`, `exports.py`, `playback.py`, `tile_player.py`, `tile_player_assets/` | Person 1 base; Person 3 extends shared adapters for its spaces |
 | Handcrafted | `handcrafted.py`, `ui/handcrafted.py`, `scripts/handcrafted.py`, `tests/test_handcrafted.py` | Person 2 base; Person 1 adds full-catalog/UI integration and query fingerprints |
 | Atlas | `atlas_sources.py`, `projections.py`, `atlas_media.py`, `ui/atlas.py`, Atlas scripts/tests | Person 1 shared integration |
-| Panel workspace | `ui/workspace.py`, `ui/fullscreen.js`, `scripts/check_workspace.py` | Person 1 shared UI integration for all three prongs |
+| Panel workspace | `ui/workspace.py`, `scripts/check_workspace.py` | Person 1 shared UI integration for all three prongs |
 | Spectrograms | `music_genome/spectro/`, `ui/spectrogram.py`, `extract_spectrograms.py`, spectrogram apps/scripts/tests/docs | Person 3 on its feature branch |
 
 Paths in this table are relative to `music_genome/` unless otherwise qualified. The [detailed contribution map](CONTRIBUTIONS.md) lists complete paths and shared-file changes.
@@ -148,3 +148,9 @@ Work on individual feature branches and review shared-core changes before integr
 FMA metadata is CC BY 4.0; audio has track-specific licences preserved in the manifest. [Official FMA source](https://github.com/mdeff/fma). Keep local audio/model caches out of Git and preserve attribution. Individual perceptual evaluations, reports and showcase submissions remain the collaborators' responsibility.
 
 On the local Person 3 branch, the full spectrogram extraction is complete: 7,987 valid songs per transform, with one near-silent catalog clip recorded as unavailable. STFT + PCA (95% variance) is the default in **Querying / Exploring → Spectrogram**. The original audio and the other representation caches remain intact. See [the spectrogram guide](docs/SPECTROGRAM.md).
+
+Foundation analysis: run `.venv/bin/python scripts/analyse_foundation.py` once with the downloaded pinned CLAP checkpoint. Results are cached under `cache/fma_small/analysis/`; the Analysis UI never loads model weights on a rerun. See [measured findings and evaluation limits](docs/FOUNDATION_ANALYSIS.md). Analysis modules live under `music_genome/analysis/{foundation,comparison,handcrafted}/`; earlier handcrafted imports remain compatibility adapters.
+
+Extend foundation experiments with `.venv/bin/python scripts/analyse_experiments.py`. The listening lab retrieves real recordings along interpolated vectors and can crossfade them; it does not decode embeddings into generated music.
+
+Steering now offers 16 contrasts in both directions (32 orientations). Forward/Reverse swaps the exact same prompt vectors, and the source/target descriptions are displayed explicitly. Geometry, neighbourhood/hubness and centering sections have been removed from the foundation UI and preparation workflow.

@@ -9,6 +9,7 @@ from music_genome.explorer import initial_state
 from music_genome.exports import collection_csv, grid_png
 from music_genome.settings import MODELS
 from music_genome.tile_player import render_canvas, render_query_preview
+from .song_picker import pick_song
 from .workspace import collection_controls, query_panel
 
 
@@ -105,10 +106,7 @@ def render(explorer, dataset_status):
             elif mode == "Library song":
                 with st.form("library_search", border=False):
                     field, action = st.columns([5, 1], vertical_alignment="bottom")
-                    labels = {track_id: label for label, track_id in explorer.song_choices()}
-                    song_id = field.selectbox("Choose a library song", list(labels), index=None,
-                                              format_func=labels.get, key="library_song",
-                                              placeholder="Search by song, artist or track ID")
+                    song_id = pick_song(explorer,"Choose a library song","library_song",container=field)
                     submitted = action.form_submit_button("Find similar", type="primary", width="stretch")
                 if submitted:
                     resolved = explorer.audio_query("Library song", song_id=song_id)

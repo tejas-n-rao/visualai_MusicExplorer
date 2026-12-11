@@ -1,9 +1,14 @@
-- tsne/pca interactive explorer: Mert/clap
-- prong specific analysis (spectrogram specific ran agreemene)
-- Grand analysis
-- Quantify which is the best feature representation
-- Include some aspect of every concept taught in some part of project
-- If there is disagreement, why?
-- Synthetic Data: Smote derived vectors of autoencoder embeddings: Do they cluster similarly
-- "Stability under perturbations": Changing Pitch, speed etc and seeing if MERT/CLAP rankings change a lot
-- MERT/CLAP representation analysis (find the general direction of "slow")
+* Grand analysis
+
+---
+
+# Vedant
+
+- Agreement analysis (Spearman rank correlation across combinations of represdentations)
+- Fusion
+
+# Tejas
+
+- CLAP/MERT representation analysis
+- Stability
+- Store representations in sqllite/faiss for accessibility

@@ -1,0 +1,1 @@
+"""Modular representation analysis."""

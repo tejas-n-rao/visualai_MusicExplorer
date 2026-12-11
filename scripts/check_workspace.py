@@ -1,4 +1,4 @@
-"""Check the shared panel workspace, browser fullscreen and image-only hover tiles."""
+"""Check the shared panel workspace, image-only hover tiles."""
 import argparse
 import json
 import os
@@ -26,13 +26,11 @@ def main():
         page.goto(args.url)
         expect(page.get_by_role("tab", name="Spectrogram", exact=True)).to_have_attribute("aria-selected", "true", timeout=60000)
         for label in ("Spectrogram", "Foundation models", "Handcrafted"):
-            print(f"Checking {label} fullscreen workspace…", flush=True)
+            print(f"Checking {label} panel workspace…", flush=True)
             page.get_by_role("tab", name=label, exact=True).click()
             expect(page.locator(".tile-area")).to_have_count(16, timeout=60000)
             expect(page.locator('[data-testid="stSidebar"]')).not_to_be_visible()
-            page.get_by_role("button", name="Enter fullscreen", exact=True).click()
-            page.wait_for_function("document.fullscreenElement === document.documentElement")
-            # Traversal and independent panels stay usable inside fullscreen.
+            # Traversal and independent panels stay usable in the workspace.
             old_grid = page.locator(".grid-image").first.get_attribute("src")
             page.get_by_role("combobox", name="Grid traversal", exact=True).click()
             page.get_by_role("option", name="Spiral outward", exact=True).click()
@@ -42,7 +40,6 @@ def main():
             expect(page.get_by_role("textbox", name="Filter metadata", exact=True)).to_be_visible()
             page.get_by_text("Layout experiments", exact=True).click()
             expect(page.get_by_role("spinbutton", name="Random seed", exact=True)).to_be_visible()
-            page.wait_for_function("document.fullscreenElement !== null")
             if label == "Spectrogram":
                 tile = page.locator(".tile-area").first
                 page.mouse.move(5, 5)
@@ -87,9 +84,7 @@ def main():
             expect(song).not_to_be_visible()
             expect(page.locator(".tile-area")).to_have_count(8)
             page.screenshot(path=str(ROOT / "docs/images" / (label.lower().replace(" ", "_") + "_workspace.png")), full_page=True)
-            page.get_by_role("button", name="Exit fullscreen", exact=True).click()
-            page.wait_for_function("document.fullscreenElement === null")
-            checks.append({"view": label, "fullscreen_panels": True, "traversal": "Spiral outward",
+            checks.append({"view": label, "panels": True, "traversal": "Spiral outward",
                            "collapse_keeps_query": True})
         assert not errors, errors
         browser.close()

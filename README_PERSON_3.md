@@ -65,7 +65,7 @@ Variance retention describes the centred canonical spectrogram matrix **before f
 
 ## Querying and display
 
-The Streamlit view is the first querying subtab and reuses the shared `Explorer`, panel workspace/fullscreen controls, ordering/traversal, canvas hit map, exports and one browser player. Its query picture is shown beside the query-reference controls for both library and uploaded audio. Collapse **Query representation** to hide only the picture, or **Search & query** to hide the input panel; both retain the query. Selecting a result changes its separate detail plot and tile selection while retaining the query picture. Grid tiles contain only the spectrogram; names and playback appear on hover or keyboard focus, with touch controls retained.
+The Streamlit view is the first querying subtab and reuses the shared `Explorer`, panel workspace controls, ordering/traversal, canvas hit map, exports and one browser player. Its query picture is shown beside the query-reference controls for both library and uploaded audio. Collapse **Query representation** to hide only the picture, or **Search & query** to hide the input panel; both retain the query. Selecting a result changes its separate detail plot and tile selection while retaining the query picture. Grid tiles contain only the spectrogram; names and playback appear on hover or keyboard focus, with touch controls retained.
 
 Embedding Atlas also offers every transform/descriptor space. It projects the existing reference vectors through the shared UMAP/t-SNE code and shows that transform's image-only thumbnail when a dot is selected. Descriptor PCA models remain frozen and separate from these plotting projections. See [Atlas setup](docs/EMBEDDING_ATLAS.md).
 

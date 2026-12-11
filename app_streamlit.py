@@ -8,15 +8,12 @@ from music_genome.dataset import load_manifest
 from music_genome.explorer import Explorer
 from music_genome.settings import DATA
 from music_genome.tile_player import render_playback_guard
-from music_genome.ui import atlas, eda, foundation, handcrafted, spectrogram, workspace
+from music_genome.ui import atlas, eda, foundation, handcrafted, spectrogram
 
 st.set_page_config(page_title="Music Genome", page_icon="♫", layout="wide", initial_sidebar_state="collapsed")
 st.markdown("""<style>
     .block-container { max-width: none; padding: 1.5rem 2.5rem; }
     [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] { display: none; }
-    html:fullscreen { background: #101824; overflow: auto; }
-    html:fullscreen [data-testid="stHeader"] { display: none; }
-    html:fullscreen .block-container { padding: 24px; }
     .st-key-explorer_workspace [data-testid="stExpander"] { border-radius: 12px; background: #142133; }
     .st-key-explorer_workspace [data-testid="stExpander"] summary { font-weight: 600; }
     h1 { letter-spacing: -.04em; }
@@ -60,10 +57,9 @@ st.caption(f"{explorer.tracks[0].source_dataset} · {count:,} usable songs · {d
 
 # Hidden views do not run inference, projection work or their sidebar controls.
 querying, embedding_map, embedding_eda = st.tabs(
-    ["Querying / Exploring", "Embedding Atlas", "Embedding EDA"], key="main_tab", on_change="rerun")
+    ["Querying / Exploring", "Embedding Atlas", "Analysis"], key="main_tab", on_change="rerun")
 if querying.open:
     with querying, st.container(key="explorer_workspace"):
-        workspace.toolbar()
         vision, learned, acoustic = st.tabs(
             ["Spectrogram", "Foundation models", "Handcrafted"], key="representation_tab", on_change="rerun")
         if learned.open:

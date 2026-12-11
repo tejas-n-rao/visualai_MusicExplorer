@@ -143,8 +143,8 @@ def main():
             active_representation = representation
             for method in ("UMAP", "t-SNE"):
                 checks.append(check_map(page, expect, method, source_lookup, representation, matrix.shape[1], thumbnail))
-        page.get_by_role("tab", name="Embedding EDA", exact=True).click()
-        expect(page.get_by_text("Coming soon: embedding distributions", exact=False)).to_be_visible()
+        page.get_by_role("tab", name="Analysis", exact=True).click()
+        expect(page.get_by_role("tab", name="Listening lab", exact=True)).to_be_visible()
         expect(page.locator('iframe[src*="embedding_atlas"]')).to_have_count(0)
         page.get_by_role("tab", name="Querying / Exploring", exact=True).click()
         page.get_by_role("tab", name="Foundation models", exact=True).click()

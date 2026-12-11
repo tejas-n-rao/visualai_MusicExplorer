@@ -1,0 +1,16 @@
+.crossfade-player { padding: 20px; border: 1px solid #34465d; border-radius: 16px; background: linear-gradient(140deg,#1c2b3d,#111b29); color:#eef5fa; font:14px/1.5 system-ui; }
+.crossfade-title { font-weight:600; margin-bottom:12px; }
+.crossfade-player audio { width:100%; height:40px; margin-bottom:18px; }
+.crossfade-now { min-height:64px; display:flex; gap:12px; flex-wrap:wrap; margin:12px 0; }
+.crossfade-track { flex:1; min-width:160px; border:1px solid #34465d; border-radius:10px; padding:10px 12px; background:#101824; }
+.crossfade-track strong,.crossfade-track small { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.crossfade-track small { color:#abc0d1; }
+.crossfade-gain { margin-top:8px; height:3px; background:#34465d; border-radius:4px; overflow:hidden; }
+.crossfade-gain span { display:block; height:100%; background:#71e2c0; }
+.crossfade-timeline { position:relative; height:46px; margin-top:12px; }
+.crossfade-segment { position:absolute; top:0; height:34px; box-sizing:border-box; border:1px solid #668091; border-radius:6px; color:#d7e2eb; background:#273c50; overflow:hidden; padding:4px; font:11px system-ui; cursor:pointer; }
+.crossfade-segment[data-active="true"] { border-color:#71e2c0; background:#275b58; color:#fff; }
+.crossfade-cursor { position:absolute; top:-5px; bottom:4px; width:2px; background:#fff; pointer-events:none; box-shadow:0 0 8px #ffffff66; }
+.crossfade-status { color:#b5c7d6; font-size:12px; }
+.crossfade-player button:focus-visible { outline:2px solid #71e2c0; outline-offset:2px; }
+@media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto; } }
