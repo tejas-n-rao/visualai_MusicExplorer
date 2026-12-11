@@ -68,8 +68,8 @@ All **7,988 usable FMA Small songs** have been extracted with zero failures (abo
 |---|---|
 | `music_genome/handcrafted.py` | measuring features, scaling, weighted distance, cache |
 | `music_genome/ui/handcrafted.py` | the Handcrafted tab |
-| `music_genome/handcrafted_eda.py` | analysis maths: precision@k, ablation, ARI/AMI |
-| `music_genome/ui/handcrafted_eda.py` | the analysis section in Embedding EDA |
+| `music_genome/analysis/handcrafted/metrics.py` | analysis maths: precision@k, ablation, ARI/AMI |
+| `music_genome/analysis/handcrafted/ui.py` | the analysis section in Embedding EDA |
 | `scripts/handcrafted.py` | builds the feature cache |
 | `tests/test_handcrafted.py`, `tests/test_handcrafted_eda.py` | tests on synthetic audio and planted data |
 
