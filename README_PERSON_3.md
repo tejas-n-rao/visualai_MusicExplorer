@@ -71,7 +71,7 @@ Embedding Atlas also offers every transform/descriptor space. It projects the ex
 
 All twelve spaces use cosine scores and the declared CSLS correction with ten neighbours for ranking. Returned numbers remain raw cosine values; CSLS can change their order. They are not confidence percentages. Coarse pooling or PCA can make some different recordings indistinguishable, and the correction can reorder identical-excerpt matches. Preservation of a vector on re-encoding is checked separately from retrieval quality.
 
-The representations are aligned in time and frequency. Shifts, tempo changes or transposition can change their distances. No new listening study or perceptual-quality claim is made for the pixel/PCA additions. The original six-space research report remains [SPECTROGRAM_ANALYSIS.md](docs/SPECTROGRAM_ANALYSIS.md); its published figures do not evaluate the newer spaces.
+The representations are aligned in time and frequency. Shifts, tempo changes or transposition can change their distances. No new listening study or perceptual-quality claim is made for the pixel/PCA additions. The original six-space research report remains [SPECTROGRAM_ANALYSIS.md](docs/SPECTROGRAM_ANALYSIS.md); its published figures do not evaluate the newer spaces. A second study, [META_ANALYSIS.md](docs/META_ANALYSIS.md), compares the three spectrogram PCA spaces with CLAP and Handcrafted: agreement between spaces, what each space notices, and whether fusing them beats the best single space.
 
 ## Cache structure
 
@@ -104,6 +104,7 @@ There are 8,000 downloaded originals and 7,988 songs in the common playable cata
 | `app_gradio_spectrogram.py`, `app_native_spectrogram.py` | Gradio and Tkinter adapters over the shared controller |
 | `tests/test_spectrogram.py`, `tests/test_spectrogram_interfaces.py`, `tests/test_spectro_analysis.py` | Original synthetic mechanics, interface and analysis tests |
 | `docs/SPECTROGRAM.md`, `docs/SPECTROGRAM_ANALYSIS.md`, `docs/images/spectro_analysis_*.png` | Implementation guide and original research write-up/figures |
+| `music_genome/meta.py`, `scripts/meta_analysis.py`, `tests/test_meta.py`, `docs/META_ANALYSIS.md`, `docs/images/meta_*.png` | Cross-representation meta-analysis: agreement, what each space notices, fusion |
 
 Person 3 also extends Person 1's shared `explorer.py`, `grid.py`, `similarity.py`, `runner.py`, `tile_player.py`, `app_streamlit.py`, dependency file and interface tests. See [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for the specific changes and original commit references.
 
