@@ -35,6 +35,18 @@ def uploaded_query_image(path, content_hash, transform):
     return images[transform], seconds
 
 
+def selected_image(explorer, track, transform):
+    """Use the cached tensor when the recording is unavailable."""
+    from music_genome.settings import AUDIO_ENABLED
+    if AUDIO_ENABLED:
+        return detail_png(track.audio_path, transform, track.label)
+    images = store.load_images(transform, explorer.tracks)
+    if track.track_id not in images:
+        raise ValueError("This song has no cached spectrogram.")
+    image, seconds = images[track.track_id]
+    return colourise(image), seconds
+
+
 def render_query_spectrogram(explorer, query, transform):
     """Show the active query's numerical spectrogram independently of result selection."""
     if not query:
@@ -123,7 +135,8 @@ def render(explorer, dataset_status):
         st.caption(f"{len(config['track_ids']):,} songs · {matrix.shape[1]:,} features" +
                    (f" · {missing} without features" if missing else ""))
 
-        mode = st.radio("Query source", ["Library song", "Audio file"], horizontal=True, key=PREFIX + "mode",
+        from music_genome.settings import AUDIO_ENABLED
+        mode = st.radio("Query source", ["Library song", "Audio file"] if AUDIO_ENABLED else ["Library song"], horizontal=True, key=PREFIX + "mode",
                         label_visibility="collapsed")
         try:
             if mode == "Library song":
@@ -205,12 +218,12 @@ def render(explorer, dataset_status):
             if selected:
                 st.markdown(f"**{selected.label}** · {selected.artist or 'Artist unavailable'}")
                 try:
-                    image, valid_s = detail_png(selected.audio_path, transform, selected.label)
+                    image, valid_s = selected_image(explorer, selected, transform)
                     st.image(image, width="stretch",
                              caption=f"{transforms.LABELS[transform]} · {valid_s:.1f} s")
                     if st.checkbox("Show STFT, Mel and CQT side by side", key=PREFIX + "all_three"):
                         for column, name in zip(st.columns(3), transforms.TRANSFORMS):
-                            column.image(detail_png(selected.audio_path, name, selected.label)[0], width="stretch")
+                            column.image(selected_image(explorer, selected, name)[0], width="stretch")
                 except (ValueError, OSError, RuntimeError) as exc:
                     st.info(f"Spectrogram plot unavailable: {exc}")
         with st.expander("Download this view"):

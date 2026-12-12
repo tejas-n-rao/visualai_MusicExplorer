@@ -7,7 +7,7 @@ import streamlit as st
 
 from music_genome.explorer import initial_state
 from music_genome.exports import collection_csv, grid_png
-from music_genome.settings import MODELS
+from music_genome.settings import MODELS, AUDIO_ENABLED
 from music_genome.tile_player import render_canvas, render_query_preview
 from .song_picker import pick_song
 from .workspace import collection_controls, query_panel
@@ -88,6 +88,8 @@ def render(explorer, dataset_status):
         with k_column:
             state["k"] = st.selectbox("Matches", [8, 16, 32, 64], index=[8, 16, 32, 64].index(state["k"]), key="match_count")
         modes = ["Description", "Library song", "Audio file"] if state["model"] == "CLAP" else ["Library song", "Audio file"]
+        if not AUDIO_ENABLED:
+            modes = ["Library song", "Saved description"] if state["model"] == "CLAP" else ["Library song"]
         if st.session_state.get("search_mode") not in modes:
             st.session_state.search_mode = state.get("search_mode", modes[0]) if state.get("search_mode") in modes else modes[0]
         mode = st.radio("Search method", modes, index=None, horizontal=True, key="search_mode",
@@ -103,6 +105,12 @@ def render(explorer, dataset_status):
                 if submitted:
                     with st.spinner("Finding music…"):
                         set_query("text", description.strip())
+            elif mode == "Saved description":
+                from music_genome.portable.prompts import text_bank
+                with st.form("saved_description_search", border=False):
+                    description = st.selectbox("Saved CLAP prompt", sorted(text_bank(tuple(explorer.tracks))))
+                    if st.form_submit_button("Search music", type="primary"):
+                        set_query("text", description)
             elif mode == "Library song":
                 with st.form("library_search", border=False):
                     field, action = st.columns([5, 1], vertical_alignment="bottom")

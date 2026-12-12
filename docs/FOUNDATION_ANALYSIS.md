@@ -118,6 +118,8 @@ New pairs cover happy/sad, bright/dark, soft/loud, sparse/dense, smooth/distorte
 
 ## Random-route target fit and song-name search
 
+In both CLAP and MERT navigation, **Refresh random songs** advances the displayed comparison seed and resamples intermediate songs, updating their scores and crossfade together. The first/last songs and vector-guided route are retained. **Pick random waypoints** chooses a new set of two to four route songs while preserving the current waypoint count. Build the bridge after choosing those new waypoints.
+
 The listening comparison now plots guided and random recordings against the **same intended intermediate vector at each step**. Both curves use cosine to that target; the random songs do not define a separate interpolation path. Endpoint fit is one by construction. Interior values vary with the seed and available recordings. Random-row tables expose the same target/start/end scores. `path_targets` and `route_scores` are shared by both paths, including multiple-waypoint routes.
 
 Song inputs use the shared Streamlit `ui/song_picker.py` helper. Click a field and type part of the song title, artist or track ID; the matching list displays title, artist and stable ID. It supports full-library query forms, ordered waypoints, steering, and song selectors inside language studies. Selection values remain IDs, and result-only selectors stay restricted to their result set.

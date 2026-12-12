@@ -7,6 +7,7 @@ import soundfile as sf
 
 from .audio import load_audio
 from .dataset import file_hash
+from .settings import AUDIO_ENABLED
 
 
 @dataclass(frozen=True)
@@ -21,7 +22,7 @@ class QueryPreview:
 
 def query_preview(query, lookup):
     """Keep the query reference separate from the inspected result tile."""
-    if not query or query["kind"] == "text":
+    if not AUDIO_ENABLED or not query or query["kind"] == "text":
         return None
     if query["kind"] == "example":
         track = lookup.get(query["value"])

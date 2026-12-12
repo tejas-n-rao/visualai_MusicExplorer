@@ -1,5 +1,7 @@
 # Music Genome — Person 3: Spectrogram representations
 
+The [shared SQLite bundle](docs/REPRESENTATION_BUNDLE.md) includes all twelve descriptor spaces, canonical STFT/Mel/CQT tensors, CSLS offsets, frozen PCA models/settings, maps and coverage. Query/result thumbnails use cached tensors when recordings are absent. Each space has 7,987 rows; `fma_072059` is excluded. Align stable common IDs with the 7,988-row CLAP/handcrafted caches for agreement/fusion. Retain the shared modular loaders/UI in both modes; storage/export and optional-audio integration are shared Person 1 work.
+
 **Vedant** · branch `feature/person-3-spectrogram` · [shared project setup](README.md) · [file contribution map](CONTRIBUTIONS.md).
 
 This prong describes a song through its time-frequency image. The current branch offers **STFT, Mel and CQT**, each with **HOG, LBP, direct pixels or PCA**: twelve separate retrieval spaces. The Streamlit default is **STFT + PCA (95% variance)**. The original HOG/LBP method and analysis are Vedant's; the later pixel/PCA and shared-UI integration is identified below.

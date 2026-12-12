@@ -64,7 +64,8 @@ def render_query_preview(explorer, state, key="music_query_preview"):
 
 def audio_url(track):
     """Let Streamlit serve only visible excerpts; browsers fetch on play."""
-    if not Path(track.audio_path).is_file():
+    from .settings import AUDIO_ENABLED
+    if not AUDIO_ENABLED or not Path(track.audio_path).is_file():
         return None
     # Keep the runtime-specific media adapter in this single function.
     return runtime.get_instance().media_file_mgr.add(

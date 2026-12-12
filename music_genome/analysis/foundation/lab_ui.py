@@ -2,7 +2,8 @@
 import numpy as np
 import pandas as pd
 import streamlit as st
-from music_genome.settings import CACHE
+import uuid
+from music_genome.settings import CACHE, AUDIO_ENABLED
 from music_genome.dataset import file_hash
 from music_genome.ui.song_picker import pick_song
 from . import experiments, semantic
@@ -50,40 +51,62 @@ def math_details(kind,curve=None):
 def navigation(explorer, name, result):
     matrix,config=explorer.feature_store(name)
     ids=config.get('track_ids',explorer.ids)
-    st.subheader('Build a listening bridge between songs',help='Choose 2–4 ordered waypoints. For every adjacent pair, form z(t)=L2_normalise((1−t)za+t zb). Each intermediate target retrieves the closest unused recording by cosine; endpoints are kept exactly. This is a SMOTE-like vector interpolation followed by retrieval. A high target-fit score means a nearby library vector exists; it does not prove a perceptually smooth transition. Changing waypoint order changes the path.')
-    choices=pick_song(explorer,'Ordered song waypoints',name+'_waypoints',ids=ids,multiple=True,default=[ids[0],ids[-1]])
-    if choices:
-        recording_table(explorer,choices,name+'_waypoint_table',title='Chosen waypoints',extra=[{'Waypoint':i+1} for i in range(len(choices))])
-    steps=st.slider('Steps per pair, including endpoints',3,9,5,key=name+'_bridge_steps')
-    if st.button('Build retrieved-song bridge',key=name+'_build_bridge'):
-        try:
-            rows,curve=experiments.bridge(matrix,[ids.index(i) for i in choices],steps)
-            st.session_state[name+'_bridge']=(tuple(choices),steps,[ids[i] for i in rows],curve)
-        except ValueError as exc: st.error(str(exc))
+    with st.expander('Song waypoints and route controls', expanded=True):
+        st.subheader('Build a listening bridge between songs',help='Choose 2–4 ordered waypoints. For every adjacent pair, form z(t)=L2_normalise((1−t)za+t zb). Each intermediate target retrieves the closest unused recording by cosine; endpoints are kept exactly. This is a SMOTE-like vector interpolation followed by retrieval. A high target-fit score means a nearby library vector exists; it does not prove a perceptually smooth transition. Changing waypoint order changes the path.')
+        def randomize_waypoints():
+            """Choose a fresh route and stop previews belonging to the previous route."""
+            key = name + '_waypoints'
+            count = max(2, len(st.session_state.get(key, [])))
+            st.session_state[key] = np.random.default_rng().choice(ids, count, replace=False).tolist()
+            st.session_state.pop(name + '_bridge', None)
+            st.session_state._playback_epoch = uuid.uuid4().hex
+
+        st.button('Pick random waypoints', key=name+'_random_waypoints', on_click=randomize_waypoints,
+                  help='Choose new songs for the route, keeping the number of waypoints. Then build the bridge.')
+        choices=pick_song(explorer,'Ordered song waypoints',name+'_waypoints',ids=ids,multiple=True,default=[ids[0],ids[-1]])
+        if choices:
+            recording_table(explorer,choices,name+'_waypoint_table',title='Chosen waypoints',extra=[{'Waypoint':i+1} for i in range(len(choices))])
+        steps=st.slider('Steps per pair, including endpoints',3,9,5,key=name+'_bridge_steps')
+        if st.button('Build retrieved-song bridge',key=name+'_build_bridge'):
+            try:
+                rows,curve=experiments.bridge(matrix,[ids.index(i) for i in choices],steps)
+                st.session_state[name+'_bridge']=(tuple(choices),steps,[ids[i] for i in rows],curve)
+            except ValueError as exc: st.error(str(exc))
     stored=st.session_state.get(name+'_bridge')
     if stored and stored[:2]==(tuple(choices),steps):
-        _,_,selected,curve=stored
-        extra=[{column:values[i] for column,values in curve.items()} for i in range(len(selected))]
-        recording_table(explorer,selected,name+'_bridge_table',extra=extra,title='Vector-guided bridge')
-        math_details('navigation',curve)
-        st.subheader('Compare the vector path with a random path',help='Both previews use the exact same first and last songs, the same number of songs, up-to-four-second excerpts and 0.5-second linear crossfades. Random intermediate songs are sampled uniformly without replacement from the catalog, excluding the endpoints. The seed makes a baseline repeatable. For more than two waypoints the random baseline deliberately retains only the first and last, not the middle waypoints. This is a listening comparison, not a statistical test.')
-        seed=int(st.number_input('Random comparison seed',min_value=0,value=42,step=1,key=name+'_random_seed'))
-        random_rows=experiments.random_bridge(len(ids),ids.index(selected[0]),ids.index(selected[-1]),len(selected),seed)
-        random_ids=[ids[i] for i in random_rows]
-        targets=experiments.path_targets(matrix,[ids.index(i) for i in choices],steps)
-        random_curve=experiments.route_scores(matrix,random_rows,targets,ids.index(selected[0]),ids.index(selected[-1]))
-        st.subheader('How closely does each route follow the intermediate targets?',help='At step j both routes are compared with the same intended interpolated unit vector z(j). The guided curve is the chosen guided song’s dot product with z(j); the random curve uses the random song at that same position. The random route does not define a new target path. Both endpoints match by construction; interior random scores change with the seed. A high score means vector alignment, not a measured listening preference.')
-        comparison=pd.DataFrame({'Step':curve['Step'],'Vector-guided':curve['Fit to interpolated target'],'Random':random_curve['Fit to interpolated target']}).melt('Step',var_name='Route',value_name='Cosine')
-        plot(comparison,'Step:O','Cosine:Q','Step along the intended bridge','Cosine to the same intermediate target (−1 to 1)',color='Route:N')
-        with st.expander('Songs in the random comparison'):
-            recording_table(explorer,random_ids,name+'_random_table',title='Seeded random bridge',extra=[{column:values[i] for column,values in random_curve.items()} for i in range(len(random_ids))])
-        # Cache each audio pair by its exact routes; no extra action or loading animation.
-        prepared=[audio_preview(tuple(explorer.lookup[i] for i in path)) for path in (selected,random_ids)]
-        for column,(audio,segments),title,suffix in zip(st.columns(2),prepared,['Vector-guided path','Random intermediate songs'],['vector','random']):
-            with column:
-                render_timeline(audio,segments,title,key=name+'_timeline_'+suffix)
-                st.download_button('Download '+title.lower(),audio,suffix+'_bridge.wav','audio/wav',key=name+'_download_'+suffix)
-        st.caption('The playhead follows the audio clock. During a fade, both song cards show their linear mix gains. Click a timeline segment to seek.')
+        with st.expander('Retrieved bridge and random comparison', expanded=True):
+            _,_,selected,curve=stored
+            extra=[{column:values[i] for column,values in curve.items()} for i in range(len(selected))]
+            recording_table(explorer,selected,name+'_bridge_table',extra=extra,title='Vector-guided bridge')
+            math_details('navigation',curve)
+            st.subheader('Compare the vector path with a random path',help='Both previews use the exact same first and last songs, the same number of songs, up-to-four-second excerpts and 0.5-second linear crossfades. Random intermediate songs are sampled uniformly without replacement from the catalog, excluding the endpoints. The seed makes a baseline repeatable. For more than two waypoints the random baseline deliberately retains only the first and last, not the middle waypoints. This is a listening comparison, not a statistical test.')
+            def refresh_random_songs():
+                """A new seed refreshes the comparison songs, scores and crossfade together."""
+                st.session_state[name+'_random_seed'] += 1
+                st.session_state._playback_epoch = uuid.uuid4().hex
+
+            seed_control, refresh_control = st.columns([2, 1], vertical_alignment='bottom')
+            seed=int(seed_control.number_input('Random comparison seed',min_value=0,value=42,step=1,key=name+'_random_seed'))
+            refresh_control.button('Refresh random songs', key=name+'_refresh_random', on_click=refresh_random_songs,
+                                   help='Resample intermediate songs while keeping the first and last songs and the vector-guided route.')
+            random_rows=experiments.random_bridge(len(ids),ids.index(selected[0]),ids.index(selected[-1]),len(selected),seed)
+            random_ids=[ids[i] for i in random_rows]
+            targets=experiments.path_targets(matrix,[ids.index(i) for i in choices],steps)
+            random_curve=experiments.route_scores(matrix,random_rows,targets,ids.index(selected[0]),ids.index(selected[-1]))
+            st.subheader('How closely does each route follow the intermediate targets?',help='At step j both routes are compared with the same intended interpolated unit vector z(j). The guided curve is the chosen guided song’s dot product with z(j); the random curve uses the random song at that same position. The random route does not define a new target path. Both endpoints match by construction; interior random scores change with the seed. A high score means vector alignment, not a measured listening preference.')
+            comparison=pd.DataFrame({'Step':curve['Step'],'Vector-guided':curve['Fit to interpolated target'],'Random':random_curve['Fit to interpolated target']}).melt('Step',var_name='Route',value_name='Cosine')
+            plot(comparison,'Step:O','Cosine:Q','Step along the intended bridge','Cosine to the same intermediate target (−1 to 1)',color='Route:N')
+            with st.expander('Songs in the random comparison'):
+                recording_table(explorer,random_ids,name+'_random_table',title='Seeded random bridge',extra=[{column:values[i] for column,values in random_curve.items()} for i in range(len(random_ids))])
+            # Cache each audio pair by its exact routes; no extra action or loading animation.
+            if not AUDIO_ENABLED:
+                return
+            prepared=[audio_preview(tuple(explorer.lookup[i] for i in path)) for path in (selected,random_ids)]
+            for column,(audio,segments),title,suffix in zip(st.columns(2),prepared,['Vector-guided path','Random intermediate songs'],['vector','random']):
+                with column:
+                    render_timeline(audio,segments,title,key=name+'_timeline_'+suffix)
+                    st.download_button('Download '+title.lower(),audio,suffix+'_bridge.wav','audio/wav',key=name+'_download_'+suffix)
+            st.caption('The playhead follows the audio clock. During a fade, both song cards show their linear mix gains. Click a timeline segment to seek.')
 
 
 def steering(explorer,name,result):
@@ -138,8 +161,9 @@ def semantic_ui(explorer, result):
         with column:
             st.caption(prompt)
             st.dataframe(row[key],hide_index=True)
-            selected=pick_song(explorer,'Listen to a match','contrast_'+key,ids=[r['track_id'] for r in row[key]],index=0)
-            st.audio(explorer.lookup[selected].audio_path)
+            if AUDIO_ENABLED:
+                selected=pick_song(explorer,'Listen to a match','contrast_'+key,ids=[r['track_id'] for r in row[key]],index=0)
+                st.audio(explorer.lookup[selected].audio_path)
     if choice.startswith('Negation'):
         st.info('“Without drums” is a deliberate stress test. High overlap can reveal weak sensitivity to negation, but listening or labelled drum annotations are needed to determine correctness.')
     st.subheader('Does a combined prompt behave like its ingredients?',help='Rank the library separately for descriptions A, B and their natural-language combination. Report the combined prompt’s top-20 overlap with each ingredient’s top-20. This tests changes in retrieval behaviour under composition; an intersection of retrieval sets is not ground truth for the conjunction.')

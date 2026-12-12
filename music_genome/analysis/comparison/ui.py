@@ -67,31 +67,33 @@ def render_comparison(explorer, store):
     top_cluster = max(rows, key=lambda r: r["ami"])
     b.metric("Clusters closest to genres", top_cluster["name"],
              f"AMI {top_cluster['ami']:.2f} · ARI {top_cluster['ari']:.2f}", delta_color="off")
-    frame = pd.DataFrame([{"name": r["name"], "score": r["precision"], "family": r["family"]} for r in shown] +
-                         [{"name": "Random guess", "score": chance, "family": "Random"}])
-    st.altair_chart(alt.Chart(frame).mark_bar(cornerRadiusEnd=4).encode(
-        x=alt.X("score:Q", title=f"Same-genre songs among the {k} most similar", axis=alt.Axis(format="%")),
-        y=alt.Y("name:N", sort="-x", title="Representation", axis=alt.Axis(labelLimit=240)),
-        color=alt.Color("family:N", title=None, legend=alt.Legend(orient="bottom"),
-                        scale=alt.Scale(domain=[*FAMILY_COLOURS, "Random"], range=[*FAMILY_COLOURS.values(), GREY])),
-        tooltip=["name", alt.Tooltip("score:Q", format=".0%")]), width="stretch")
-    if memo["ceiling"] < 0.999:
-        st.caption(f"Each genre has only a few songs here, so even a perfect representation could reach at most "
-                   f"{memo['ceiling']:.0%} at precision@{k}.")
+    with st.expander('Genre retrieval comparison', expanded=True):
+        frame = pd.DataFrame([{"name": r["name"], "score": r["precision"], "family": r["family"]} for r in shown] +
+                             [{"name": "Random guess", "score": chance, "family": "Random"}])
+        st.altair_chart(alt.Chart(frame).mark_bar(cornerRadiusEnd=4).encode(
+            x=alt.X("score:Q", title=f"Same-genre songs among the {k} most similar", axis=alt.Axis(format="%")),
+            y=alt.Y("name:N", sort="-x", title="Representation", axis=alt.Axis(labelLimit=240)),
+            color=alt.Color("family:N", title=None, legend=alt.Legend(orient="bottom"),
+                            scale=alt.Scale(domain=[*FAMILY_COLOURS, "Random"], range=[*FAMILY_COLOURS.values(), GREY])),
+            tooltip=["name", alt.Tooltip("score:Q", format=".0%")]), width="stretch")
+        if memo["ceiling"] < 0.999:
+            st.caption(f"Each genre has only a few songs here, so even a perfect representation could reach at most "
+                       f"{memo['ceiling']:.0%} at precision@{k}.")
 
-    st.markdown("**Do automatic clusters match the genres?**")
-    st.caption(f"Each representation's songs are split into {memo['genres']} "
-               "groups automatically (no genre labels used), then compared with the real genres. "
-               "**ARI** (adjusted Rand index) and **AMI** (adjusted mutual information): 0 = no better than random, 1 = perfect match.")
-    frame = pd.DataFrame([{"name": r["name"], "metric": m, "score": r[key], "family": r["family"]}
-                          for r in shown for m, key in (("ARI", "ari"), ("AMI", "ami"))])
-    st.altair_chart(alt.Chart(frame).mark_bar(cornerRadiusEnd=3).encode(
-        x=alt.X("score:Q", title="Agreement with genre labels (0 = random, 1 = perfect)"),
-        y=alt.Y("name:N", sort=[r["name"] for r in sorted(shown, key=lambda r: -r["ami"])], title="Representation",
-                axis=alt.Axis(labelLimit=240)),
-        yOffset="metric:N", color=alt.Color("metric:N", title=None, legend=alt.Legend(orient="bottom"),
-                                             scale=alt.Scale(range=["#4c9be8", "#f2a65a"])),
-        tooltip=["name", "metric", alt.Tooltip("score:Q", format=".3f")]), width="stretch")
+    with st.expander('Clustering agreement', expanded=True):
+        st.markdown("**Do automatic clusters match the genres?**")
+        st.caption(f"Each representation's songs are split into {memo['genres']} "
+                   "groups automatically (no genre labels used), then compared with the real genres. "
+                   "**ARI** (adjusted Rand index) and **AMI** (adjusted mutual information): 0 = no better than random, 1 = perfect match.")
+        frame = pd.DataFrame([{"name": r["name"], "metric": m, "score": r[key], "family": r["family"]}
+                              for r in shown for m, key in (("ARI", "ari"), ("AMI", "ami"))])
+        st.altair_chart(alt.Chart(frame).mark_bar(cornerRadiusEnd=3).encode(
+            x=alt.X("score:Q", title="Agreement with genre labels (0 = random, 1 = perfect)"),
+            y=alt.Y("name:N", sort=[r["name"] for r in sorted(shown, key=lambda r: -r["ami"])], title="Representation",
+                    axis=alt.Axis(labelLimit=240)),
+            yOffset="metric:N", color=alt.Color("metric:N", title=None, legend=alt.Legend(orient="bottom"),
+                                                 scale=alt.Scale(range=["#4c9be8", "#f2a65a"])),
+            tooltip=["name", "metric", alt.Tooltip("score:Q", format=".3f")]), width="stretch")
     with st.expander("All representations"):
         st.dataframe([{"Representation": r["name"], "Made by": r["family"], f"Precision@{k}": r["precision"],
                        "ARI": r["ari"], "AMI": r["ami"], "Genre cluster score": r["silhouette"]} for r in rows],

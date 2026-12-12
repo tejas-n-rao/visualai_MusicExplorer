@@ -3,6 +3,7 @@ from pathlib import Path
 import uuid
 import streamlit as st
 from music_genome.tile_player import ASSETS as PLAYER_ASSETS, audio_url
+from music_genome.settings import AUDIO_ENABLED
 
 ASSETS=Path(__file__).with_name('player_assets')
 
@@ -24,5 +25,9 @@ def render(explorer, ids, key, extra=None, title='Recordings'):
         if extra: cells.update(extra[index])
         rows.append({'track_id':track_id,'title':track.label,'artist':track.artist,
                      'audio_url':audio_url(track),'duration':track.excerpt_duration_s,'cells':cells})
+    if not AUDIO_ENABLED:
+        st.caption(title)
+        st.dataframe([row['cells'] for row in rows], hide_index=True, width='stretch')
+        return
     component()(key=key,data={'rows':rows,'columns':list(rows[0]['cells']) if rows else [],'title':title,
         'context':'analysis-table:'+key,'epoch':st.session_state.setdefault('_playback_epoch',uuid.uuid4().hex)},height='content')

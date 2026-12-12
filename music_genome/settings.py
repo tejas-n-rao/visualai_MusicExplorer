@@ -6,6 +6,18 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / os.environ.get("MUSIC_GENOME_DATA", "data/fma_small")
 CACHE = ROOT / os.environ.get("MUSIC_GENOME_CACHE", "cache/fma_small")
 MANIFEST = DATA / "metadata.csv"
+DATABASE = os.environ.get("MUSIC_GENOME_DATABASE", "")
+AUDIO_ENABLED = not bool(DATABASE)
+if DATABASE:
+    # Restore the common cache layout once; every representation keeps its usual loader.
+    import hashlib
+    from .portable.database import materialize
+
+    bundle = Path(DATABASE).expanduser().resolve()
+    identity = hashlib.sha256(str(bundle).encode()).hexdigest()[:16]
+    destination = ROOT / os.environ.get("MUSIC_GENOME_PORTABLE_CACHE", f"cache/portable/{identity}")
+    DATA, CACHE = materialize(bundle, destination)
+    MANIFEST = DATA / "metadata.csv"
 MODELS = {"CLAP": "laion/larger_clap_general", "MERT": "m-a-p/MERT-v1-95M"}
 # Pin weights and MERT custom code for reproducible corpus/query encoding.
 REVISIONS = {"CLAP": "16c8cc3159a3c8a31e8ff5ef1f66b0d9ab3667db",

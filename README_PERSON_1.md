@@ -1,5 +1,7 @@
 # Person 1 — Foundation models and shared explorer
 
+Person 1's shared portable integration lives in `music_genome/portable/{database,bundle,prompts}.py`, `scripts/representations.py`, `scripts/check_portable.py` and `tests/test_portable.py`. The SQLite bundle provides all representations, original collaborator caches, metadata, maps and analysis without recordings/model weights. Existing UI/playback adapters support this mode; see [usage and storage structure](docs/REPRESENTATION_BUNDLE.md).
+
 **Tejas Rao** · working branch `feature/person-1-foundation` · [project setup](README.md) · [contribution map](CONTRIBUTIONS.md).
 
 Person 1 implements CLAP/MERT retrieval and the common data, grid, playback and Streamlit infrastructure reused by all three prongs. Person 2's descriptors and Person 3's image descriptors remain distinct implementations.

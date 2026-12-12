@@ -7,6 +7,7 @@ from ..atlas_sources import REPRESENTATIONS, load_representation, representation
 from ..projections import compute_projection, load_projection, projection_path, projection_spec
 from ..spectro import store as spectrograms
 from ..spectro.display import card_renderer
+from ..settings import AUDIO_ENABLED
 
 
 @st.cache_resource
@@ -40,7 +41,8 @@ def atlas_frame(tracks, xy, base_url):
                      "description": f"{track.label} · {track.artist} · {tags} · {track.track_id}",
                      "thumbnail": f"{base_url}/thumbnail/{track.track_id}",
                      "audio": f"{base_url}/audio/{track.track_id}", "x": float(point[0]), "y": float(point[1])})
-    return pd.DataFrame(rows)
+    frame = pd.DataFrame(rows)
+    return frame if AUDIO_ENABLED else frame.drop(columns="audio")
 
 
 def atlas_state(styles):
@@ -101,6 +103,8 @@ def render(explorer):
               "title": {"display": "hidden"}, "artist": {"display": "hidden"},
               "description": {"display": "hidden"}, "x": {"display": "hidden"}, "y": {"display": "hidden"},
               "__row_index__": {"display": "hidden"}}
+    if not AUDIO_ENABLED:
+        styles.pop("audio")
     st.caption(f"{len(frame):,} songs · {matrix.shape[1]} features")
     # Empty labels work with the pinned component version.
     embedding_atlas(frame, x="x", y="y", text="description", labels=[],

@@ -1,5 +1,9 @@
 # File contribution map
 
+## Shared representation-only distribution — Person 1 integration
+
+`music_genome/portable/{database,bundle,prompts}.py`, `scripts/representations.py`, `scripts/check_portable.py`, `tests/test_portable.py` and `docs/REPRESENTATION_BUNDLE.md` add the SQLite storage/export/read workflow. Shared settings, Streamlit views, tile selection/playback and foundation analysis adapters make existing features usable without recordings/model weights. Person 2's measured features and Person 3's descriptor/tensor/PCA contents retain their original attribution; this integration packages their exact caches and preserves their existing metrics/preprocessing.
+
 This map distinguishes original implementations from later integration; a shared file is not an independent contribution by every collaborator. The Git history remains the source for individual commits.
 
 - **Person 1 — Tejas Rao:** the foundation/shared baseline (`e3c100f`) and subsequent shared UI, Atlas, data preparation, query-preview and full-catalog integration.

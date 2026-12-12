@@ -9,7 +9,7 @@ export default function(component) {
   const image = document.createElement('img');
   image.className = 'grid-image'; image.src = data.image;
   image.width = data.width; image.height = data.height;
-  image.alt = data.hover_overlay ? 'Spectrogram grid. Focus or hover a tile for song and playback controls.' : 'Music metadata canvas. Select a tile to listen.';
+  image.alt = data.hover_overlay ? 'Spectrogram grid. Focus or hover a tile for song details.' : 'Music metadata canvas. Select a tile to inspect it.';
   root.replaceChildren(image);
   const controls = [];
 
@@ -20,7 +20,7 @@ export default function(component) {
     for (const property of ['left', 'top', 'width', 'height']) area.style[property] = `${tile[property]}%`;
     const select = document.createElement('button');
     select.className = 'tile-select'; select.type = 'button';
-    select.setAttribute('aria-label', `Select and play ${tile.title} by ${tile.artist || 'unknown artist'}`);
+    select.setAttribute('aria-label', `Select${tile.audio_url ? ' and play' : ''} ${tile.title} by ${tile.artist || 'unknown artist'}`);
     const bar = document.createElement('div'); bar.className = 'tile-controls';
     const play = document.createElement('button'); play.className = 'play'; play.type = 'button';
     const stop = document.createElement('button'); stop.className = 'stop'; stop.type = 'button'; stop.textContent = '■';
@@ -33,13 +33,14 @@ export default function(component) {
       metadata.append(title, artist); area.append(metadata);
     }
     const toggle = () => {
-      if (!tile.audio_url) return;
-      controller.toggle(tile, 'collection');
+      if (tile.audio_url) controller.toggle(tile, 'collection');
       if (data.selected_id !== tile.track_id) setTriggerValue('selected', tile.track_id);
     };
     select.onclick = toggle; play.onclick = toggle;
     stop.onclick = () => { if (controller.track?.track_id === tile.track_id) controller.stop(); };
-    bar.append(play, stop, clock); area.append(select, bar); root.append(area);
+    bar.append(play, stop, clock); area.append(select);
+    if (tile.audio_url) area.append(bar);
+    root.append(area);
     controls.push({tile, area, play, stop, clock});
   }
   const update = () => {

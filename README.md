@@ -26,6 +26,16 @@ python prepare_fma.py
 
 Already downloaded audio is reused. Do not delete `data/` or `cache/` when changing Git branches; both are ignored. All collaborators should use the same official release and stable `fma_` IDs. Read [download checksums, storage and exclusions](docs/FMA_DOWNLOAD.md). For the tested package snapshot use `requirements-lock.txt`.
 
+## Use representations without audio
+
+Download the shared **1.87 GB `music_genome.sqlite`**, then run:
+
+```bash
+.venv/bin/python scripts/representations.py serve --database /path/to/music_genome.sqlite
+```
+
+This opens the same Streamlit UI with all 15 spaces, library/saved-description queries, thumbnails, vector labs, Atlas and analysis. Recordings and model weights are unnecessary; playback, crossfades and uploads are disabled. First launch restores about 2.15 GB of caches in a separate ignored folder. See [contents, sharing commands and ID alignment](docs/REPRESENTATION_BUNDLE.md). A **31.6 MB collaborator ZIP** supplies the exact CLAP cache and complete handcrafted folder separately.
+
 ## Build representations
 
 ```bash
@@ -125,6 +135,8 @@ Paths in this table are relative to `music_genome/` unless otherwise qualified. 
 | `README_PERSON_3.md`, `docs/SPECTROGRAM*.md`, `docs/images/spectro_analysis_*.png` | Individual guide and original study/figures; the original six-space study predates PCA/pixels |
 
 Full attribution, including Person 3's extensions to the common controller/grid/ranking modules, is in [Person 3's README](README_PERSON_3.md) and [CONTRIBUTIONS.md](CONTRIBUTIONS.md). PCA is used as a retrieval vector; the Atlas plotting layouts are separate. All new descriptors are built for the same 7,987 valid spectrogram songs.
+
+The [250-song stability study](docs/STABILITY.md) compares gain, pitch, tempo, noise and filtering across all 15 spaces. Open **Analysis → Stability** for the measured results, including in the audio-free setup.
 
 ## Validation and interpretation
 

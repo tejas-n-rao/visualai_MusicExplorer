@@ -98,10 +98,18 @@ class Explorer:
             vector = matrix[ids.index(value)]
             excluded = value
         elif kind in ("text", "audio"):
-            encoder = self.encoder(model)
-            if any(encoder.config[key] != config[key] for key in encoder.config):
-                raise ValueError("Query encoder differs from the feature cache. Extract features again.")
-            vector = encoder.encode_text(value) if kind == "text" else encoder.encode_audio(value)
+            from .settings import AUDIO_ENABLED
+            if not AUDIO_ENABLED:
+                from .portable.prompts import text_bank
+                bank = text_bank(tuple(self.tracks)) if kind == "text" else {}
+                if kind != "text" or value not in bank:
+                    raise ValueError("Use a library song or a saved CLAP prompt in representations-only mode.")
+                vector = bank[value]
+            else:
+                encoder = self.encoder(model)
+                if any(encoder.config[key] != config[key] for key in encoder.config):
+                    raise ValueError("Query encoder differs from the feature cache. Extract features again.")
+                vector = encoder.encode_text(value) if kind == "text" else encoder.encode_audio(value)
         else:
             raise ValueError(f"Unknown query type: {kind}")
         matches = rank(matrix, vector, ids, len(ids), exclude_id=excluded, offsets=config.get("csls_offsets"))

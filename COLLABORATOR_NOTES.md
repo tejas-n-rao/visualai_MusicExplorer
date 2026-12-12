@@ -1,5 +1,9 @@
 # Collaboration contract
 
+The shared [SQLite bundle](docs/REPRESENTATION_BUNDLE.md) supports exploration, library/saved-prompt queries, vector labs, Atlas and analysis without audio. Every prong must retain this through the common loaders and UI adapters. Keep extraction, storage, retrieval and rendering modular. Add stable row IDs, settings and frozen preprocessing/models for new spaces to the existing bundle workflow. Never require recordings merely to display cached fingerprints/spectrograms or run library queries/vector analysis. Audio preview is optional in this mode.
+
+CLAP/MERT/handcrafted cover 7,988 project-filtered IDs; spectrograms cover 7,987, excluding `fma_072059`. Explicitly align their common IDs for agreement/fusion. The official Small subset has 8,000 tracks. The database preserves the exact requested CLAP NPZ, complete handcrafted folder, metadata, inventory and coverage report. Keep using feature branches and preserve downloaded data/cache files.
+
 Every collaborator must keep feature extraction, preprocessing, similarity, ordering, grid rendering and UI code modular. Use small functions, simple code, and brief comments that explain each block.
 
 All ordering methods must use the same cohesive pipeline: manifest → stable track IDs → filtering/query ranking → ordering → grid placement → rendering → selection/details/playback. Original, random and similarity ordering must call `ordered_ids`; raster and Hilbert must call `scanning_cells` and `render_grid`. Do not build separate renderers, click maps, filters or playback implementations for each ordering.

@@ -1,0 +1,4085 @@
+{
+ "seed": 42,
+ "manifest": "195e2ae143c5c002fb640159e4aa7c082b3eaf534344a17ebdce5e7bea472534",
+ "genre_counts": {
+  "Instrumental": 48,
+  "Pop": 25,
+  "Folk": 32,
+  "Rock": 30,
+  "International": 37,
+  "Electronic": 27,
+  "Hip-Hop": 22,
+  "Experimental": 29
+ },
+ "chance_precision": 0.12893172690763052,
+ "sample": [
+  {
+   "track_id": "fma_148113",
+   "treatment": "noise",
+   "value": 23.04231495799995,
+   "noise_seed": 525881788,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_108428",
+   "treatment": "noise",
+   "value": 22.41253009734179,
+   "noise_seed": 122904655,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_072058",
+   "treatment": "pitch",
+   "value": 2.8555908603445608,
+   "noise_seed": 1817045846,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_075433",
+   "treatment": "gain",
+   "value": -4.944237376135403,
+   "noise_seed": 1499202967,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_004838",
+   "treatment": "lowpass",
+   "value": 1908.4085087770793,
+   "noise_seed": 979669931,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_087188",
+   "treatment": "tempo",
+   "value": 1.0862400783097337,
+   "noise_seed": 433323783,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_016334",
+   "treatment": "tempo",
+   "value": 1.1668744566827498,
+   "noise_seed": 184736156,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_032435",
+   "treatment": "gain",
+   "value": -13.137444090706909,
+   "noise_seed": 1827790119,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_025033",
+   "treatment": "lowpass",
+   "value": 3783.476948224936,
+   "noise_seed": 113872327,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_016354",
+   "treatment": "pitch",
+   "value": 1.5415175026356005,
+   "noise_seed": 414553445,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_070655",
+   "treatment": "tempo",
+   "value": 1.1974266220368286,
+   "noise_seed": 1093742100,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_014869",
+   "treatment": "lowpass",
+   "value": 3464.0342188043387,
+   "noise_seed": 117038535,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_110265",
+   "treatment": "tempo",
+   "value": 1.0755055717054218,
+   "noise_seed": 985544952,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_044355",
+   "treatment": "pitch",
+   "value": -1.3462556928450065,
+   "noise_seed": 1523807764,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_099311",
+   "treatment": "tempo",
+   "value": 1.0938593197544415,
+   "noise_seed": 1271231384,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_109537",
+   "treatment": "tempo",
+   "value": 1.171930523284383,
+   "noise_seed": 984751481,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_124996",
+   "treatment": "gain",
+   "value": -8.131042200496353,
+   "noise_seed": 958937450,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_052123",
+   "treatment": "tempo",
+   "value": 0.8382347862353138,
+   "noise_seed": 311664848,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_098553",
+   "treatment": "noise",
+   "value": 19.514223805498048,
+   "noise_seed": 1154373713,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_084009",
+   "treatment": "gain",
+   "value": -7.209202137056293,
+   "noise_seed": 1502757398,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_097813",
+   "treatment": "pitch",
+   "value": -2.8811888193910367,
+   "noise_seed": 991403996,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_131792",
+   "treatment": "tempo",
+   "value": 0.8908491761347681,
+   "noise_seed": 1091679193,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_024746",
+   "treatment": "noise",
+   "value": 13.54982784057068,
+   "noise_seed": 2090373143,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_122648",
+   "treatment": "pitch",
+   "value": -1.5561510915625147,
+   "noise_seed": 287965981,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_113282",
+   "treatment": "pitch",
+   "value": 1.8558064273627,
+   "noise_seed": 860676993,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_081613",
+   "treatment": "gain",
+   "value": -10.058269240973157,
+   "noise_seed": 1362855652,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_014684",
+   "treatment": "pitch",
+   "value": -1.8175662188573942,
+   "noise_seed": 2038268411,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_130371",
+   "treatment": "noise",
+   "value": 16.121531847124093,
+   "noise_seed": 1263378048,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_046718",
+   "treatment": "gain",
+   "value": -14.567281988671635,
+   "noise_seed": 641391761,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_068875",
+   "treatment": "pitch",
+   "value": -1.9482653501803406,
+   "noise_seed": 898507253,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_127036",
+   "treatment": "lowpass",
+   "value": 3345.6364194297125,
+   "noise_seed": 753484809,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_080341",
+   "treatment": "tempo",
+   "value": 1.1612602835443482,
+   "noise_seed": 1214985904,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_119895",
+   "treatment": "noise",
+   "value": 20.48162973477341,
+   "noise_seed": 1324232741,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_052646",
+   "treatment": "lowpass",
+   "value": 3926.0669993620754,
+   "noise_seed": 679064720,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_096898",
+   "treatment": "pitch",
+   "value": -2.098288767199359,
+   "noise_seed": 1137444110,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_021677",
+   "treatment": "noise",
+   "value": 16.688545347853307,
+   "noise_seed": 1344351566,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_087192",
+   "treatment": "tempo",
+   "value": 1.1366561017988785,
+   "noise_seed": 1198977050,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_113036",
+   "treatment": "gain",
+   "value": -3.9473136324577003,
+   "noise_seed": 1903535704,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_120315",
+   "treatment": "gain",
+   "value": -8.956404897802809,
+   "noise_seed": 1574947229,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_051999",
+   "treatment": "pitch",
+   "value": -2.599740821527673,
+   "noise_seed": 1117282301,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_000897",
+   "treatment": "pitch",
+   "value": -2.674764724690137,
+   "noise_seed": 89475593,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_110634",
+   "treatment": "gain",
+   "value": -14.135290235124675,
+   "noise_seed": 248800421,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_123458",
+   "treatment": "gain",
+   "value": -4.896081467526443,
+   "noise_seed": 1764987408,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_127280",
+   "treatment": "lowpass",
+   "value": 2557.650877560871,
+   "noise_seed": 119331192,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_110384",
+   "treatment": "tempo",
+   "value": 0.8981200418912088,
+   "noise_seed": 1569333844,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_063064",
+   "treatment": "pitch",
+   "value": -2.4853851334501713,
+   "noise_seed": 674080878,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_075435",
+   "treatment": "lowpass",
+   "value": 4033.368246205853,
+   "noise_seed": 1516477391,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_137166",
+   "treatment": "pitch",
+   "value": -1.7445231463830964,
+   "noise_seed": 1839422874,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_078834",
+   "treatment": "noise",
+   "value": 19.81092530328605,
+   "noise_seed": 1435495362,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_113787",
+   "treatment": "noise",
+   "value": 16.743951694017284,
+   "noise_seed": 256994856,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_010699",
+   "treatment": "lowpass",
+   "value": 4387.758788432626,
+   "noise_seed": 164519795,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_036994",
+   "treatment": "pitch",
+   "value": -2.544209782709171,
+   "noise_seed": 2137743677,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_123490",
+   "treatment": "noise",
+   "value": 20.939645639159203,
+   "noise_seed": 309362161,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_088876",
+   "treatment": "noise",
+   "value": 17.04194203712745,
+   "noise_seed": 1514848635,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_025032",
+   "treatment": "lowpass",
+   "value": 3530.39931338263,
+   "noise_seed": 716461466,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_059669",
+   "treatment": "lowpass",
+   "value": 2364.455678226052,
+   "noise_seed": 23037442,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_054150",
+   "treatment": "pitch",
+   "value": -2.0501766059345226,
+   "noise_seed": 1527945956,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_080775",
+   "treatment": "tempo",
+   "value": 1.1787195577715308,
+   "noise_seed": 356282285,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_053158",
+   "treatment": "pitch",
+   "value": 2.111938856056897,
+   "noise_seed": 1721488441,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_145609",
+   "treatment": "tempo",
+   "value": 0.9187735583270781,
+   "noise_seed": 2126699580,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_127494",
+   "treatment": "tempo",
+   "value": 0.8920332441798459,
+   "noise_seed": 1794129277,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_082629",
+   "treatment": "tempo",
+   "value": 0.8877909688048473,
+   "noise_seed": 1622059194,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_144552",
+   "treatment": "tempo",
+   "value": 0.9177785283900184,
+   "noise_seed": 524167631,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_129808",
+   "treatment": "noise",
+   "value": 12.580438156665625,
+   "noise_seed": 1947990195,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_134510",
+   "treatment": "lowpass",
+   "value": 2428.7011693480067,
+   "noise_seed": 413521752,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_098668",
+   "treatment": "tempo",
+   "value": 1.1337256805122062,
+   "noise_seed": 627192636,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_040161",
+   "treatment": "tempo",
+   "value": 0.8817349252364882,
+   "noise_seed": 577399505,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_095310",
+   "treatment": "tempo",
+   "value": 1.1796664900191303,
+   "noise_seed": 523271873,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_116238",
+   "treatment": "lowpass",
+   "value": 3552.7024353625407,
+   "noise_seed": 873611146,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_152425",
+   "treatment": "gain",
+   "value": -5.845163771525652,
+   "noise_seed": 1439250531,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_121922",
+   "treatment": "tempo",
+   "value": 0.928027648509761,
+   "noise_seed": 1597013354,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_041054",
+   "treatment": "pitch",
+   "value": 1.676912966594652,
+   "noise_seed": 1158626344,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_065683",
+   "treatment": "lowpass",
+   "value": 3102.9457731856937,
+   "noise_seed": 1141061214,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_127180",
+   "treatment": "noise",
+   "value": 23.0762017194552,
+   "noise_seed": 1650615179,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_118953",
+   "treatment": "lowpass",
+   "value": 3162.937003839445,
+   "noise_seed": 925275041,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_114272",
+   "treatment": "noise",
+   "value": 19.632611226980746,
+   "noise_seed": 1953248570,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_045508",
+   "treatment": "noise",
+   "value": 23.05356588483838,
+   "noise_seed": 825101773,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_114077",
+   "treatment": "gain",
+   "value": -9.014196497622176,
+   "noise_seed": 731413164,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_086623",
+   "treatment": "tempo",
+   "value": 0.8778988167006141,
+   "noise_seed": 47111810,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_114298",
+   "treatment": "noise",
+   "value": 23.925389743171788,
+   "noise_seed": 855884991,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_116527",
+   "treatment": "noise",
+   "value": 20.200819124741653,
+   "noise_seed": 840747732,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_057417",
+   "treatment": "lowpass",
+   "value": 2714.910216145933,
+   "noise_seed": 381192483,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_091181",
+   "treatment": "pitch",
+   "value": -1.3832060193253997,
+   "noise_seed": 1305584577,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_123096",
+   "treatment": "pitch",
+   "value": -1.896414656513743,
+   "noise_seed": 1991706168,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_088860",
+   "treatment": "pitch",
+   "value": -2.1969543831154734,
+   "noise_seed": 892325669,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_075317",
+   "treatment": "noise",
+   "value": 21.139435054085602,
+   "noise_seed": 597047927,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_130349",
+   "treatment": "gain",
+   "value": -7.394762723168844,
+   "noise_seed": 1532190156,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_130923",
+   "treatment": "tempo",
+   "value": 0.8690766434693522,
+   "noise_seed": 2108412217,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_126232",
+   "treatment": "lowpass",
+   "value": 3855.8679205968206,
+   "noise_seed": 1397761349,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_056552",
+   "treatment": "tempo",
+   "value": 1.1636904730733857,
+   "noise_seed": 1939881833,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_023013",
+   "treatment": "pitch",
+   "value": 2.5640103414763544,
+   "noise_seed": 159295758,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_100972",
+   "treatment": "gain",
+   "value": -6.2110379640745474,
+   "noise_seed": 245036627,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_121661",
+   "treatment": "gain",
+   "value": -9.718935605671577,
+   "noise_seed": 1395162589,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_117287",
+   "treatment": "pitch",
+   "value": 2.3082048189647137,
+   "noise_seed": 1187781371,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_052950",
+   "treatment": "gain",
+   "value": -3.1850630228205046,
+   "noise_seed": 330740495,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_056521",
+   "treatment": "noise",
+   "value": 21.53879546669291,
+   "noise_seed": 618965444,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_029807",
+   "treatment": "noise",
+   "value": 21.749785993158493,
+   "noise_seed": 1367965317,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_127648",
+   "treatment": "pitch",
+   "value": -1.247739549728442,
+   "noise_seed": 744087753,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_145780",
+   "treatment": "noise",
+   "value": 22.10546065787932,
+   "noise_seed": 2068573830,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_026905",
+   "treatment": "noise",
+   "value": 24.81202220343404,
+   "noise_seed": 1051622187,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_075607",
+   "treatment": "lowpass",
+   "value": 3055.4283317228633,
+   "noise_seed": 698491366,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_006396",
+   "treatment": "noise",
+   "value": 17.35048802852278,
+   "noise_seed": 2100060721,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_110440",
+   "treatment": "noise",
+   "value": 22.317867957279645,
+   "noise_seed": 1395514711,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_066649",
+   "treatment": "tempo",
+   "value": 1.1422100223179092,
+   "noise_seed": 182148000,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_083439",
+   "treatment": "pitch",
+   "value": 2.8494033344397773,
+   "noise_seed": 511919422,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_112781",
+   "treatment": "pitch",
+   "value": -1.7454046826134684,
+   "noise_seed": 79394032,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_071938",
+   "treatment": "noise",
+   "value": 13.420669784489254,
+   "noise_seed": 2000519686,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_075399",
+   "treatment": "tempo",
+   "value": 1.1627235655205208,
+   "noise_seed": 1450207794,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_135221",
+   "treatment": "gain",
+   "value": -4.614521423332046,
+   "noise_seed": 1588847798,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_032075",
+   "treatment": "tempo",
+   "value": 0.8517065551172242,
+   "noise_seed": 1587916987,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_024741",
+   "treatment": "lowpass",
+   "value": 2433.2449061915063,
+   "noise_seed": 218828860,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_051292",
+   "treatment": "lowpass",
+   "value": 4116.938322487023,
+   "noise_seed": 1335515299,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_069182",
+   "treatment": "gain",
+   "value": -14.945998500724091,
+   "noise_seed": 2043799148,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_114533",
+   "treatment": "pitch",
+   "value": -2.3545747987287946,
+   "noise_seed": 1105158096,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_081523",
+   "treatment": "tempo",
+   "value": 1.1221762224819405,
+   "noise_seed": 1311281023,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_074959",
+   "treatment": "pitch",
+   "value": 1.4753167267211946,
+   "noise_seed": 1442277524,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_094419",
+   "treatment": "gain",
+   "value": -10.823622919085828,
+   "noise_seed": 1674200957,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_141288",
+   "treatment": "noise",
+   "value": 15.886267464545773,
+   "noise_seed": 1832543727,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_098656",
+   "treatment": "lowpass",
+   "value": 3393.864677384502,
+   "noise_seed": 964159696,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_014571",
+   "treatment": "gain",
+   "value": -11.702099390939196,
+   "noise_seed": 852422304,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_043965",
+   "treatment": "tempo",
+   "value": 0.8437020924009547,
+   "noise_seed": 1458834449,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_088960",
+   "treatment": "lowpass",
+   "value": 2723.202734073283,
+   "noise_seed": 182131505,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_059663",
+   "treatment": "noise",
+   "value": 21.329308919340377,
+   "noise_seed": 912440895,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_126220",
+   "treatment": "pitch",
+   "value": -2.99748674013353,
+   "noise_seed": 1733946170,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_143097",
+   "treatment": "lowpass",
+   "value": 2901.443268054462,
+   "noise_seed": 1147118013,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_124177",
+   "treatment": "gain",
+   "value": -8.101536844523597,
+   "noise_seed": 293821457,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_133294",
+   "treatment": "gain",
+   "value": -3.0290395528449934,
+   "noise_seed": 1837545187,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_033486",
+   "treatment": "noise",
+   "value": 19.737766925373833,
+   "noise_seed": 1505130508,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_115775",
+   "treatment": "gain",
+   "value": -10.291570884938473,
+   "noise_seed": 1064725672,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_063908",
+   "treatment": "pitch",
+   "value": -1.9938331922606989,
+   "noise_seed": 1965589120,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_125002",
+   "treatment": "lowpass",
+   "value": 2786.5218506376605,
+   "noise_seed": 176998369,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_111151",
+   "treatment": "pitch",
+   "value": -1.4039580753775631,
+   "noise_seed": 144239323,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_107028",
+   "treatment": "lowpass",
+   "value": 3023.8557745504413,
+   "noise_seed": 2068336493,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_061491",
+   "treatment": "lowpass",
+   "value": 2726.889648423051,
+   "noise_seed": 1362664842,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_125195",
+   "treatment": "pitch",
+   "value": 1.8407635430105542,
+   "noise_seed": 2066597025,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_123835",
+   "treatment": "tempo",
+   "value": 0.8769534643082365,
+   "noise_seed": 1614828507,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_112133",
+   "treatment": "lowpass",
+   "value": 4221.891356687087,
+   "noise_seed": 829620699,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_076071",
+   "treatment": "pitch",
+   "value": 1.6506854610333541,
+   "noise_seed": 504867214,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_126105",
+   "treatment": "tempo",
+   "value": 1.1388404671870593,
+   "noise_seed": 463056159,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_047665",
+   "treatment": "tempo",
+   "value": 0.8658405241670895,
+   "noise_seed": 1268614785,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_124870",
+   "treatment": "lowpass",
+   "value": 2451.70456639199,
+   "noise_seed": 643591481,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_118958",
+   "treatment": "gain",
+   "value": -13.13470123099893,
+   "noise_seed": 692547042,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_047032",
+   "treatment": "tempo",
+   "value": 0.8448365807027095,
+   "noise_seed": 130195473,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_065780",
+   "treatment": "gain",
+   "value": -5.496306898303511,
+   "noise_seed": 1205789293,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_148510",
+   "treatment": "noise",
+   "value": 22.189713421884278,
+   "noise_seed": 1363454021,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_113259",
+   "treatment": "noise",
+   "value": 18.191345011627433,
+   "noise_seed": 941427321,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_142948",
+   "treatment": "noise",
+   "value": 24.931122736155324,
+   "noise_seed": 1264913583,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_006856",
+   "treatment": "noise",
+   "value": 22.590299760532474,
+   "noise_seed": 1448687050,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_123935",
+   "treatment": "noise",
+   "value": 23.733201599850016,
+   "noise_seed": 573395897,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_113270",
+   "treatment": "gain",
+   "value": -12.77784786055719,
+   "noise_seed": 1691336294,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_082157",
+   "treatment": "noise",
+   "value": 19.30821953858844,
+   "noise_seed": 686012757,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_144468",
+   "treatment": "tempo",
+   "value": 1.1548798764533197,
+   "noise_seed": 218816036,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_072074",
+   "treatment": "gain",
+   "value": -8.847215228398664,
+   "noise_seed": 2007153541,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_137740",
+   "treatment": "gain",
+   "value": -14.569886982982041,
+   "noise_seed": 929801348,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_109355",
+   "treatment": "pitch",
+   "value": -2.9195490446584405,
+   "noise_seed": 630609647,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_027610",
+   "treatment": "lowpass",
+   "value": 2464.3798510633337,
+   "noise_seed": 88216681,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_003778",
+   "treatment": "lowpass",
+   "value": 1976.9321715796325,
+   "noise_seed": 2114414776,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_110261",
+   "treatment": "gain",
+   "value": -8.806946384914651,
+   "noise_seed": 977358124,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_073568",
+   "treatment": "noise",
+   "value": 16.063409337371592,
+   "noise_seed": 102034823,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_040233",
+   "treatment": "gain",
+   "value": -13.66079558100928,
+   "noise_seed": 109436803,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_055294",
+   "treatment": "lowpass",
+   "value": 2838.161820572806,
+   "noise_seed": 1669705319,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_014733",
+   "treatment": "lowpass",
+   "value": 3685.112259146766,
+   "noise_seed": 129983858,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_038914",
+   "treatment": "noise",
+   "value": 14.691267039822556,
+   "noise_seed": 2098396209,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_098298",
+   "treatment": "lowpass",
+   "value": 2864.1395983808634,
+   "noise_seed": 648693754,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_087361",
+   "treatment": "lowpass",
+   "value": 2924.8460092866994,
+   "noise_seed": 325310619,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_060038",
+   "treatment": "noise",
+   "value": 13.456914822983068,
+   "noise_seed": 3566342,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_063289",
+   "treatment": "pitch",
+   "value": -2.725529127481756,
+   "noise_seed": 238572798,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_033465",
+   "treatment": "gain",
+   "value": -9.125975921913502,
+   "noise_seed": 1091281087,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_065063",
+   "treatment": "lowpass",
+   "value": 2699.354234728722,
+   "noise_seed": 880757311,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_128828",
+   "treatment": "pitch",
+   "value": 2.5611622750531686,
+   "noise_seed": 926267722,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_057180",
+   "treatment": "tempo",
+   "value": 0.9059240369618464,
+   "noise_seed": 1283044081,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_123484",
+   "treatment": "lowpass",
+   "value": 3095.631181487876,
+   "noise_seed": 520727961,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_013927",
+   "treatment": "pitch",
+   "value": -2.366516715317626,
+   "noise_seed": 1597607939,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_121659",
+   "treatment": "gain",
+   "value": -3.8353845889301943,
+   "noise_seed": 710249597,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_057648",
+   "treatment": "pitch",
+   "value": -1.0971385796939161,
+   "noise_seed": 1855358216,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_149140",
+   "treatment": "lowpass",
+   "value": 2206.22583120518,
+   "noise_seed": 1528059258,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_014318",
+   "treatment": "pitch",
+   "value": -1.0947480400109637,
+   "noise_seed": 44156430,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_116449",
+   "treatment": "tempo",
+   "value": 0.9335292000251733,
+   "noise_seed": 1973157783,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_075935",
+   "treatment": "gain",
+   "value": -14.624597845180265,
+   "noise_seed": 329759188,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_121315",
+   "treatment": "gain",
+   "value": -7.558208560460445,
+   "noise_seed": 237574972,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_075430",
+   "treatment": "noise",
+   "value": 15.141305813608115,
+   "noise_seed": 190825318,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_019420",
+   "treatment": "lowpass",
+   "value": 3393.5275334685407,
+   "noise_seed": 1222373570,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_098302",
+   "treatment": "tempo",
+   "value": 0.847151365171285,
+   "noise_seed": 602727458,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_125812",
+   "treatment": "pitch",
+   "value": -2.238238172853948,
+   "noise_seed": 1832596959,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_125827",
+   "treatment": "tempo",
+   "value": 1.1704818604575868,
+   "noise_seed": 625203969,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_143057",
+   "treatment": "gain",
+   "value": -3.9744758291678295,
+   "noise_seed": 546026673,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_064859",
+   "treatment": "gain",
+   "value": -9.546510836416106,
+   "noise_seed": 2079325554,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_037121",
+   "treatment": "gain",
+   "value": -3.1842055965882765,
+   "noise_seed": 1295844148,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_122675",
+   "treatment": "noise",
+   "value": 16.699969022309592,
+   "noise_seed": 1576552148,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_012692",
+   "treatment": "noise",
+   "value": 16.139188531769975,
+   "noise_seed": 1746246398,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_086679",
+   "treatment": "pitch",
+   "value": 2.598427044482982,
+   "noise_seed": 636606284,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_113935",
+   "treatment": "lowpass",
+   "value": 2917.8704532309384,
+   "noise_seed": 464620317,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_014579",
+   "treatment": "pitch",
+   "value": -1.6352712687271234,
+   "noise_seed": 1850871864,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_120300",
+   "treatment": "gain",
+   "value": -10.842256135113828,
+   "noise_seed": 64069680,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_126601",
+   "treatment": "gain",
+   "value": -14.771590226190161,
+   "noise_seed": 1507748301,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_081576",
+   "treatment": "tempo",
+   "value": 1.164273831710613,
+   "noise_seed": 355382253,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_118503",
+   "treatment": "gain",
+   "value": -6.1370353625114085,
+   "noise_seed": 1773714804,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_122579",
+   "treatment": "gain",
+   "value": -4.319766514587654,
+   "noise_seed": 681081248,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_073466",
+   "treatment": "gain",
+   "value": -7.874033423658629,
+   "noise_seed": 507408443,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_081085",
+   "treatment": "noise",
+   "value": 13.868342598921943,
+   "noise_seed": 270639508,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_073820",
+   "treatment": "tempo",
+   "value": 0.8619928682660228,
+   "noise_seed": 1705882652,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_029746",
+   "treatment": "lowpass",
+   "value": 4477.791085007519,
+   "noise_seed": 1089402781,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_127496",
+   "treatment": "lowpass",
+   "value": 1810.8205327800167,
+   "noise_seed": 1984631431,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_119118",
+   "treatment": "pitch",
+   "value": 2.986169163861013,
+   "noise_seed": 35604853,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_013218",
+   "treatment": "pitch",
+   "value": 1.2538199510370263,
+   "noise_seed": 195641883,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_097846",
+   "treatment": "noise",
+   "value": 18.970605370447878,
+   "noise_seed": 1890602298,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_012390",
+   "treatment": "tempo",
+   "value": 0.8689358329004405,
+   "noise_seed": 1549650389,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_062452",
+   "treatment": "gain",
+   "value": -7.865188693309628,
+   "noise_seed": 108490221,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_007379",
+   "treatment": "pitch",
+   "value": 1.589510386405526,
+   "noise_seed": 2097466613,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_004066",
+   "treatment": "pitch",
+   "value": 1.0363210878287281,
+   "noise_seed": 1795822842,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_026861",
+   "treatment": "lowpass",
+   "value": 2424.4574571545013,
+   "noise_seed": 1819759644,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_088867",
+   "treatment": "lowpass",
+   "value": 2484.894167716937,
+   "noise_seed": 1876661259,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_113305",
+   "treatment": "lowpass",
+   "value": 3449.079359735629,
+   "noise_seed": 397815796,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_105887",
+   "treatment": "gain",
+   "value": -10.246001999289014,
+   "noise_seed": 1188719902,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_137425",
+   "treatment": "tempo",
+   "value": 1.1580906992679731,
+   "noise_seed": 1638763105,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_054496",
+   "treatment": "noise",
+   "value": 21.859489083401805,
+   "noise_seed": 1217489644,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_079975",
+   "treatment": "tempo",
+   "value": 0.8348330971626232,
+   "noise_seed": 1984761686,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_006363",
+   "treatment": "gain",
+   "value": -14.850361464705442,
+   "noise_seed": 1105058689,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_123980",
+   "treatment": "gain",
+   "value": -5.447657324275459,
+   "noise_seed": 769724994,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_137167",
+   "treatment": "pitch",
+   "value": -1.8159228607211304,
+   "noise_seed": 1117185562,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_127495",
+   "treatment": "tempo",
+   "value": 0.8434154265865712,
+   "noise_seed": 343627013,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_116587",
+   "treatment": "tempo",
+   "value": 1.0894186403278596,
+   "noise_seed": 1465832820,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_116235",
+   "treatment": "pitch",
+   "value": -1.3568835236436618,
+   "noise_seed": 1975489537,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_119725",
+   "treatment": "tempo",
+   "value": 0.8413006207586613,
+   "noise_seed": 1844651646,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_083613",
+   "treatment": "lowpass",
+   "value": 3068.4623980720353,
+   "noise_seed": 1889776358,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_133972",
+   "treatment": "tempo",
+   "value": 0.8444608321447061,
+   "noise_seed": 1575168313,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_016820",
+   "treatment": "tempo",
+   "value": 1.1372125332904257,
+   "noise_seed": 1401825533,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_132566",
+   "treatment": "lowpass",
+   "value": 3913.9923510704293,
+   "noise_seed": 1570102554,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_129399",
+   "treatment": "noise",
+   "value": 19.40913964233984,
+   "noise_seed": 954306994,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_066483",
+   "treatment": "pitch",
+   "value": 2.80794658175608,
+   "noise_seed": 224659209,
+   "genre": "Experimental"
+  },
+  {
+   "track_id": "fma_087190",
+   "treatment": "gain",
+   "value": -5.422830770180004,
+   "noise_seed": 1079927682,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_053299",
+   "treatment": "noise",
+   "value": 14.65716577205858,
+   "noise_seed": 214453036,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_139935",
+   "treatment": "lowpass",
+   "value": 3807.72098579066,
+   "noise_seed": 978838227,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_125721",
+   "treatment": "pitch",
+   "value": -2.9584492674145593,
+   "noise_seed": 49692974,
+   "genre": "Pop"
+  },
+  {
+   "track_id": "fma_107911",
+   "treatment": "lowpass",
+   "value": 3742.1438409652237,
+   "noise_seed": 1999883925,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_123094",
+   "treatment": "gain",
+   "value": -10.264441342199014,
+   "noise_seed": 1906044398,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_136706",
+   "treatment": "tempo",
+   "value": 1.1114872235179567,
+   "noise_seed": 1227069487,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_038827",
+   "treatment": "noise",
+   "value": 17.318819709122362,
+   "noise_seed": 1247665179,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_032694",
+   "treatment": "pitch",
+   "value": 2.203549511735417,
+   "noise_seed": 1082932105,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_114940",
+   "treatment": "tempo",
+   "value": 0.9127614685626894,
+   "noise_seed": 1004249804,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_043019",
+   "treatment": "tempo",
+   "value": 0.8918745616766247,
+   "noise_seed": 713521953,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_115472",
+   "treatment": "lowpass",
+   "value": 3648.317598162929,
+   "noise_seed": 349763884,
+   "genre": "Instrumental"
+  },
+  {
+   "track_id": "fma_110410",
+   "treatment": "lowpass",
+   "value": 2716.5899363640374,
+   "noise_seed": 50866204,
+   "genre": "Rock"
+  },
+  {
+   "track_id": "fma_126979",
+   "treatment": "gain",
+   "value": -12.076839055696711,
+   "noise_seed": 2050628682,
+   "genre": "Folk"
+  },
+  {
+   "track_id": "fma_011671",
+   "treatment": "lowpass",
+   "value": 2067.09616378302,
+   "noise_seed": 1015501795,
+   "genre": "International"
+  },
+  {
+   "track_id": "fma_072210",
+   "treatment": "noise",
+   "value": 23.45346867493231,
+   "noise_seed": 1618138727,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_075383",
+   "treatment": "noise",
+   "value": 15.615473639329343,
+   "noise_seed": 1026608178,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_075764",
+   "treatment": "noise",
+   "value": 14.414959753324133,
+   "noise_seed": 433980893,
+   "genre": "Electronic"
+  },
+  {
+   "track_id": "fma_083719",
+   "treatment": "gain",
+   "value": -8.735852383601852,
+   "noise_seed": 122506126,
+   "genre": "Hip-Hop"
+  },
+  {
+   "track_id": "fma_011785",
+   "treatment": "noise",
+   "value": 15.372717918108945,
+   "noise_seed": 1005917077,
+   "genre": "Hip-Hop"
+  }
+ ],
+ "examples": [
+  {
+   "space": "CLAP",
+   "Edit": "gain",
+   "Song": "The Taylor Swift Capitalist Death Cult",
+   "Track ID": "fma_126601",
+   "Genre": "Experimental",
+   "Closest clean song": "The Taylor Swift Capitalist Death Cult",
+   "Closest clean ID": "fma_126601",
+   "Relative drift": 0.3214474022388458,
+   "Edit strength": -14.771590226190161
+  },
+  {
+   "space": "CLAP",
+   "Edit": "pitch",
+   "Song": "human nature is nature nature",
+   "Track ID": "fma_119118",
+   "Genre": "Experimental",
+   "Closest clean song": "human nature is nature nature",
+   "Closest clean ID": "fma_119118",
+   "Relative drift": 0.5073655247688293,
+   "Edit strength": 2.986169163861013
+  },
+  {
+   "space": "CLAP",
+   "Edit": "tempo",
+   "Song": "Grandpa's Pink Wine",
+   "Track ID": "fma_087188",
+   "Genre": "Pop",
+   "Closest clean song": "Grandpa's Pink Wine",
+   "Closest clean ID": "fma_087188",
+   "Relative drift": 0.45279744267463684,
+   "Edit strength": 1.0862400783097337
+  },
+  {
+   "space": "CLAP",
+   "Edit": "noise",
+   "Song": "Autumn Flow",
+   "Track ID": "fma_006856",
+   "Genre": "Folk",
+   "Closest clean song": "Dance To Your Daddy, In Some Ladys Garden, Come Along Everybody",
+   "Closest clean ID": "fma_084009",
+   "Relative drift": 0.5302265882492065,
+   "Edit strength": 22.590299760532474
+  },
+  {
+   "space": "CLAP",
+   "Edit": "lowpass",
+   "Song": "Against The Gates",
+   "Track ID": "fma_110410",
+   "Genre": "Rock",
+   "Closest clean song": "Sky With Milk",
+   "Closest clean ID": "fma_074959",
+   "Relative drift": 0.8104391694068909,
+   "Edit strength": 2716.5899363640374
+  },
+  {
+   "space": "MERT",
+   "Edit": "gain",
+   "Song": "three lullabies 1",
+   "Track ID": "fma_046718",
+   "Genre": "Experimental",
+   "Closest clean song": "three lullabies 1",
+   "Closest clean ID": "fma_046718",
+   "Relative drift": 1.1228183211642317e-05,
+   "Edit strength": -14.567281988671635
+  },
+  {
+   "space": "MERT",
+   "Edit": "pitch",
+   "Song": "Bkls",
+   "Track ID": "fma_127648",
+   "Genre": "Instrumental",
+   "Closest clean song": "A Country Dance",
+   "Closest clean ID": "fma_123094",
+   "Relative drift": 1.3467477560043335,
+   "Edit strength": -1.247739549728442
+  },
+  {
+   "space": "MERT",
+   "Edit": "tempo",
+   "Song": "NO (Midi Version)",
+   "Track ID": "fma_057180",
+   "Genre": "Pop",
+   "Closest clean song": "NO (Midi Version)",
+   "Closest clean ID": "fma_057180",
+   "Relative drift": 0.34333354234695435,
+   "Edit strength": 0.9059240369618464
+  },
+  {
+   "space": "MERT",
+   "Edit": "noise",
+   "Song": "Autumn Flow",
+   "Track ID": "fma_006856",
+   "Genre": "Folk",
+   "Closest clean song": "Autumn Flow",
+   "Closest clean ID": "fma_006856",
+   "Relative drift": 0.24785447120666504,
+   "Edit strength": 22.590299760532474
+  },
+  {
+   "space": "MERT",
+   "Edit": "lowpass",
+   "Song": "Davaj Me",
+   "Track ID": "fma_024741",
+   "Genre": "International",
+   "Closest clean song": "Toccata and Fugue (Johann Sebastian Bach)",
+   "Closest clean ID": "fma_116587",
+   "Relative drift": 0.6521203517913818,
+   "Edit strength": 2433.2449061915063
+  },
+  {
+   "space": "Handcrafted",
+   "Edit": "gain",
+   "Song": "Kofein i CO2",
+   "Track ID": "fma_113270",
+   "Genre": "International",
+   "Closest clean song": "Kofein i CO2",
+   "Closest clean ID": "fma_113270",
+   "Relative drift": 0.35572076715292805,
+   "Edit strength": -12.77784786055719
+  },
+  {
+   "space": "Handcrafted",
+   "Edit": "pitch",
+   "Song": "Deck Of Cards",
+   "Track ID": "fma_125195",
+   "Genre": "Folk",
+   "Closest clean song": "Glory And Fame (Edited)",
+   "Closest clean ID": "fma_072058",
+   "Relative drift": 0.5686695044965502,
+   "Edit strength": 1.8407635430105542
+  },
+  {
+   "space": "Handcrafted",
+   "Edit": "tempo",
+   "Song": "il vecchio francesco",
+   "Track ID": "fma_119725",
+   "Genre": "Folk",
+   "Closest clean song": "il vecchio francesco",
+   "Closest clean ID": "fma_119725",
+   "Relative drift": 0.40332538187049866,
+   "Edit strength": 0.8413006207586613
+  },
+  {
+   "space": "Handcrafted",
+   "Edit": "noise",
+   "Song": "Wake up & wash your face in tap air",
+   "Track ID": "fma_075430",
+   "Genre": "Instrumental",
+   "Closest clean song": "Wake up & wash your face in tap air",
+   "Closest clean ID": "fma_075430",
+   "Relative drift": 0.5150927692408324,
+   "Edit strength": 15.141305813608115
+  },
+  {
+   "space": "Handcrafted",
+   "Edit": "lowpass",
+   "Song": "Burn",
+   "Track ID": "fma_061491",
+   "Genre": "Rock",
+   "Closest clean song": "Burn",
+   "Closest clean ID": "fma_061491",
+   "Relative drift": 0.8530659199424122,
+   "Edit strength": 2726.889648423051
+  },
+  {
+   "space": "stft_hog",
+   "Edit": "gain",
+   "Song": "Jazz Got Fuck'd",
+   "Track ID": "fma_133294",
+   "Genre": "Experimental",
+   "Closest clean song": "Jazz Got Fuck'd",
+   "Closest clean ID": "fma_133294",
+   "Relative drift": 3.0046505344216712e-05,
+   "Edit strength": -3.0290395528449934
+  },
+  {
+   "space": "stft_hog",
+   "Edit": "pitch",
+   "Song": "Monder",
+   "Track ID": "fma_126220",
+   "Genre": "Instrumental",
+   "Closest clean song": "Monder",
+   "Closest clean ID": "fma_126220",
+   "Relative drift": 0.42430993914604187,
+   "Edit strength": -2.99748674013353
+  },
+  {
+   "space": "stft_hog",
+   "Edit": "tempo",
+   "Song": "Distill",
+   "Track ID": "fma_127495",
+   "Genre": "Instrumental",
+   "Closest clean song": "Time is running out. I'm sure.",
+   "Closest clean ID": "fma_075435",
+   "Relative drift": 1.198424220085144,
+   "Edit strength": 0.8434154265865712
+  },
+  {
+   "space": "stft_hog",
+   "Edit": "noise",
+   "Song": "Wake up & wash your face in tap air",
+   "Track ID": "fma_075430",
+   "Genre": "Instrumental",
+   "Closest clean song": "Viking Conquistador feat. Acid Terrorist",
+   "Closest clean ID": "fma_026905",
+   "Relative drift": 1.2120943069458008,
+   "Edit strength": 15.141305813608115
+  },
+  {
+   "space": "stft_hog",
+   "Edit": "lowpass",
+   "Song": "yellow cactus",
+   "Track ID": "fma_026861",
+   "Genre": "Electronic",
+   "Closest clean song": "Diner Gothic - Closing",
+   "Closest clean ID": "fma_114533",
+   "Relative drift": 5.48500394821167,
+   "Edit strength": 2424.4574571545013
+  },
+  {
+   "space": "stft_lbp",
+   "Edit": "gain",
+   "Song": "Mad Humans (J. Glaze Remix)",
+   "Track ID": "fma_110261",
+   "Genre": "Hip-Hop",
+   "Closest clean song": "Mad Humans (J. Glaze Remix)",
+   "Closest clean ID": "fma_110261",
+   "Relative drift": 1.48763037941535e-05,
+   "Edit strength": -8.806946384914651
+  },
+  {
+   "space": "stft_lbp",
+   "Edit": "pitch",
+   "Song": "WAR ON CRISIS",
+   "Track ID": "fma_112781",
+   "Genre": "Experimental",
+   "Closest clean song": "Train Coming In",
+   "Closest clean ID": "fma_110384",
+   "Relative drift": 0.8035458326339722,
+   "Edit strength": -1.7454046826134684
+  },
+  {
+   "space": "stft_lbp",
+   "Edit": "tempo",
+   "Song": "The King and the Queen",
+   "Track ID": "fma_137425",
+   "Genre": "Rock",
+   "Closest clean song": "21st Century Dub Cloud",
+   "Closest clean ID": "fma_051999",
+   "Relative drift": 9.020236015319824,
+   "Edit strength": 1.1580906992679731
+  },
+  {
+   "space": "stft_lbp",
+   "Edit": "noise",
+   "Song": "Dub For Alicia",
+   "Track ID": "fma_053299",
+   "Genre": "International",
+   "Closest clean song": "Roast Lettuce and the Glass Babies",
+   "Closest clean ID": "fma_066483",
+   "Relative drift": 1.7451115846633911,
+   "Edit strength": 14.65716577205858
+  },
+  {
+   "space": "stft_lbp",
+   "Edit": "lowpass",
+   "Song": "yellow cactus",
+   "Track ID": "fma_026861",
+   "Genre": "Electronic",
+   "Closest clean song": "Transit Alias",
+   "Closest clean ID": "fma_125827",
+   "Relative drift": 28.632568359375,
+   "Edit strength": 2424.4574571545013
+  },
+  {
+   "space": "stft_pixels",
+   "Edit": "gain",
+   "Song": "Bwip",
+   "Track ID": "fma_081613",
+   "Genre": "Instrumental",
+   "Closest clean song": "Bwip",
+   "Closest clean ID": "fma_081613",
+   "Relative drift": 5.3569234296446666e-05,
+   "Edit strength": -10.058269240973157
+  },
+  {
+   "space": "stft_pixels",
+   "Edit": "pitch",
+   "Song": "The Love I Give",
+   "Track ID": "fma_123096",
+   "Genre": "Folk",
+   "Closest clean song": "The Love I Give",
+   "Closest clean ID": "fma_123096",
+   "Relative drift": 0.25979676842689514,
+   "Edit strength": -1.896414656513743
+  },
+  {
+   "space": "stft_pixels",
+   "Edit": "tempo",
+   "Song": "Stani Mome",
+   "Track ID": "fma_080775",
+   "Genre": "International",
+   "Closest clean song": "Still Balling",
+   "Closest clean ID": "fma_075935",
+   "Relative drift": 1.904990792274475,
+   "Edit strength": 1.1787195577715308
+  },
+  {
+   "space": "stft_pixels",
+   "Edit": "noise",
+   "Song": "Kraken in the harbor of Primston",
+   "Track ID": "fma_113787",
+   "Genre": "Instrumental",
+   "Closest clean song": "Password",
+   "Closest clean ID": "fma_032435",
+   "Relative drift": 1.3798465728759766,
+   "Edit strength": 16.743951694017284
+  },
+  {
+   "space": "stft_pixels",
+   "Edit": "lowpass",
+   "Song": "Abre La Ventana",
+   "Track ID": "fma_011671",
+   "Genre": "International",
+   "Closest clean song": "Darkling Skies",
+   "Closest clean ID": "fma_124177",
+   "Relative drift": 8.893195152282715,
+   "Edit strength": 2067.09616378302
+  },
+  {
+   "space": "stft_pca",
+   "Edit": "gain",
+   "Song": "Vincent - Demo Tape Track 5",
+   "Track ID": "fma_123458",
+   "Genre": "Instrumental",
+   "Closest clean song": "Vincent - Demo Tape Track 5",
+   "Closest clean ID": "fma_123458",
+   "Relative drift": 1.2557742365970626e-06,
+   "Edit strength": -4.896081467526443
+  },
+  {
+   "space": "stft_pca",
+   "Edit": "pitch",
+   "Song": "Longing for Home (The Third Circle Mix)",
+   "Track ID": "fma_137166",
+   "Genre": "Instrumental",
+   "Closest clean song": "The Last Ocean",
+   "Closest clean ID": "fma_075607",
+   "Relative drift": 0.3381752669811249,
+   "Edit strength": -1.7445231463830964
+  },
+  {
+   "space": "stft_pca",
+   "Edit": "tempo",
+   "Song": "Kizilciklar Oldumu",
+   "Track ID": "fma_098668",
+   "Genre": "International",
+   "Closest clean song": "Still Balling",
+   "Closest clean ID": "fma_075935",
+   "Relative drift": 1.0035959482192993,
+   "Edit strength": 1.1337256805122062
+  },
+  {
+   "space": "stft_pca",
+   "Edit": "noise",
+   "Song": "Eaters of the Flesh",
+   "Track ID": "fma_071938",
+   "Genre": "Rock",
+   "Closest clean song": "Password",
+   "Closest clean ID": "fma_032435",
+   "Relative drift": 1.5739037990570068,
+   "Edit strength": 13.420669784489254
+  },
+  {
+   "space": "stft_pca",
+   "Edit": "lowpass",
+   "Song": "Kicks",
+   "Track ID": "fma_065063",
+   "Genre": "Electronic",
+   "Closest clean song": "The Last Ocean",
+   "Closest clean ID": "fma_075607",
+   "Relative drift": 1.9320420026779175,
+   "Edit strength": 2699.354234728722
+  },
+  {
+   "space": "mel_hog",
+   "Edit": "gain",
+   "Song": "Still Balling",
+   "Track ID": "fma_075935",
+   "Genre": "Hip-Hop",
+   "Closest clean song": "Still Balling",
+   "Closest clean ID": "fma_075935",
+   "Relative drift": 3.0844206776237115e-05,
+   "Edit strength": -14.624597845180265
+  },
+  {
+   "space": "mel_hog",
+   "Edit": "pitch",
+   "Song": "Monder",
+   "Track ID": "fma_126220",
+   "Genre": "Instrumental",
+   "Closest clean song": "Monder",
+   "Closest clean ID": "fma_126220",
+   "Relative drift": 0.32273194193840027,
+   "Edit strength": -2.99748674013353
+  },
+  {
+   "space": "mel_hog",
+   "Edit": "tempo",
+   "Song": "Gentle, Polite",
+   "Track ID": "fma_087192",
+   "Genre": "Pop",
+   "Closest clean song": "il vecchio francesco",
+   "Closest clean ID": "fma_119725",
+   "Relative drift": 1.0100045204162598,
+   "Edit strength": 1.1366561017988785
+  },
+  {
+   "space": "mel_hog",
+   "Edit": "noise",
+   "Song": "Povo Que Caís Descalço",
+   "Track ID": "fma_113259",
+   "Genre": "International",
+   "Closest clean song": "Through the Doors of the Circus",
+   "Closest clean ID": "fma_014571",
+   "Relative drift": 0.6357669234275818,
+   "Edit strength": 18.191345011627433
+  },
+  {
+   "space": "mel_hog",
+   "Edit": "lowpass",
+   "Song": "Abre La Ventana",
+   "Track ID": "fma_011671",
+   "Genre": "International",
+   "Closest clean song": "Abre La Ventana",
+   "Closest clean ID": "fma_011671",
+   "Relative drift": 2.2027509212493896,
+   "Edit strength": 2067.09616378302
+  },
+  {
+   "space": "mel_lbp",
+   "Edit": "gain",
+   "Song": "sollerod fascists",
+   "Track ID": "fma_121315",
+   "Genre": "Hip-Hop",
+   "Closest clean song": "sollerod fascists",
+   "Closest clean ID": "fma_121315",
+   "Relative drift": 1.2140071703470312e-05,
+   "Edit strength": -7.558208560460445
+  },
+  {
+   "space": "mel_lbp",
+   "Edit": "pitch",
+   "Song": "Roast Lettuce and the Glass Babies",
+   "Track ID": "fma_066483",
+   "Genre": "Experimental",
+   "Closest clean song": "02",
+   "Closest clean ID": "fma_000897",
+   "Relative drift": 0.354436457157135,
+   "Edit strength": 2.80794658175608
+  },
+  {
+   "space": "mel_lbp",
+   "Edit": "tempo",
+   "Song": "The King and the Queen",
+   "Track ID": "fma_137425",
+   "Genre": "Rock",
+   "Closest clean song": "Monder",
+   "Closest clean ID": "fma_126220",
+   "Relative drift": 11.025703430175781,
+   "Edit strength": 1.1580906992679731
+  },
+  {
+   "space": "mel_lbp",
+   "Edit": "noise",
+   "Song": "Wake up & wash your face in tap air",
+   "Track ID": "fma_075430",
+   "Genre": "Instrumental",
+   "Closest clean song": "02",
+   "Closest clean ID": "fma_000897",
+   "Relative drift": 1.1506670713424683,
+   "Edit strength": 15.141305813608115
+  },
+  {
+   "space": "mel_lbp",
+   "Edit": "lowpass",
+   "Song": "Abre La Ventana",
+   "Track ID": "fma_011671",
+   "Genre": "International",
+   "Closest clean song": "three lullabies 1",
+   "Closest clean ID": "fma_046718",
+   "Relative drift": 24.320802688598633,
+   "Edit strength": 2067.09616378302
+  },
+  {
+   "space": "mel_pixels",
+   "Edit": "gain",
+   "Song": "Paradise",
+   "Track ID": "fma_130349",
+   "Genre": "Folk",
+   "Closest clean song": "Paradise",
+   "Closest clean ID": "fma_130349",
+   "Relative drift": 5.878348383703269e-05,
+   "Edit strength": -7.394762723168844
+  },
+  {
+   "space": "mel_pixels",
+   "Edit": "pitch",
+   "Song": "Deep River Blues",
+   "Track ID": "fma_013927",
+   "Genre": "Folk",
+   "Closest clean song": "Deep River Blues",
+   "Closest clean ID": "fma_013927",
+   "Relative drift": 0.48429620265960693,
+   "Edit strength": -2.366516715317626
+  },
+  {
+   "space": "mel_pixels",
+   "Edit": "tempo",
+   "Song": "Druzhkina Dvora",
+   "Track ID": "fma_080341",
+   "Genre": "International",
+   "Closest clean song": "I Hear Trumpets",
+   "Closest clean ID": "fma_087190",
+   "Relative drift": 3.3577311038970947,
+   "Edit strength": 1.1612602835443482
+  },
+  {
+   "space": "mel_pixels",
+   "Edit": "noise",
+   "Song": "Kraken in the harbor of Primston",
+   "Track ID": "fma_113787",
+   "Genre": "Instrumental",
+   "Closest clean song": "Planet Cruizer",
+   "Closest clean ID": "fma_109537",
+   "Relative drift": 0.9704053401947021,
+   "Edit strength": 16.743951694017284
+  },
+  {
+   "space": "mel_pixels",
+   "Edit": "lowpass",
+   "Song": "Abre La Ventana",
+   "Track ID": "fma_011671",
+   "Genre": "International",
+   "Closest clean song": "Prelude 2",
+   "Closest clean ID": "fma_111151",
+   "Relative drift": 6.4828972816467285,
+   "Edit strength": 2067.09616378302
+  },
+  {
+   "space": "mel_pca",
+   "Edit": "gain",
+   "Song": "Password",
+   "Track ID": "fma_032435",
+   "Genre": "Electronic",
+   "Closest clean song": "Password",
+   "Closest clean ID": "fma_032435",
+   "Relative drift": 1.583851712894102e-06,
+   "Edit strength": -13.137444090706909
+  },
+  {
+   "space": "mel_pca",
+   "Edit": "pitch",
+   "Song": "Deep River Blues",
+   "Track ID": "fma_013927",
+   "Genre": "Folk",
+   "Closest clean song": "Deep River Blues",
+   "Closest clean ID": "fma_013927",
+   "Relative drift": 0.5994576811790466,
+   "Edit strength": -2.366516715317626
+  },
+  {
+   "space": "mel_pca",
+   "Edit": "tempo",
+   "Song": "The Last of The Last",
+   "Track ID": "fma_095310",
+   "Genre": "Rock",
+   "Closest clean song": "Winter Theme",
+   "Closest clean ID": "fma_114077",
+   "Relative drift": 1.0718845129013062,
+   "Edit strength": 1.1796664900191303
+  },
+  {
+   "space": "mel_pca",
+   "Edit": "noise",
+   "Song": "Wake up & wash your face in tap air",
+   "Track ID": "fma_075430",
+   "Genre": "Instrumental",
+   "Closest clean song": "Bust This Bust That",
+   "Closest clean ID": "fma_023013",
+   "Relative drift": 0.8658413290977478,
+   "Edit strength": 15.141305813608115
+  },
+  {
+   "space": "mel_pca",
+   "Edit": "lowpass",
+   "Song": "Siki Siki Baba/Majstore",
+   "Track ID": "fma_098298",
+   "Genre": "International",
+   "Closest clean song": "The Last Ocean",
+   "Closest clean ID": "fma_075607",
+   "Relative drift": 1.6499075889587402,
+   "Edit strength": 2864.1395983808634
+  },
+  {
+   "space": "cqt_hog",
+   "Edit": "gain",
+   "Song": "three lullabies 1",
+   "Track ID": "fma_046718",
+   "Genre": "Experimental",
+   "Closest clean song": "three lullabies 1",
+   "Closest clean ID": "fma_046718",
+   "Relative drift": 0.002430437132716179,
+   "Edit strength": -14.567281988671635
+  },
+  {
+   "space": "cqt_hog",
+   "Edit": "pitch",
+   "Song": "Roast Lettuce and the Glass Babies",
+   "Track ID": "fma_066483",
+   "Genre": "Experimental",
+   "Closest clean song": "Roast Lettuce and the Glass Babies",
+   "Closest clean ID": "fma_066483",
+   "Relative drift": 0.44235867261886597,
+   "Edit strength": 2.80794658175608
+  },
+  {
+   "space": "cqt_hog",
+   "Edit": "tempo",
+   "Song": "Celebration",
+   "Track ID": "fma_056552",
+   "Genre": "Rock",
+   "Closest clean song": "Celebration",
+   "Closest clean ID": "fma_056552",
+   "Relative drift": 1.2007659673690796,
+   "Edit strength": 1.1636904730733857
+  },
+  {
+   "space": "cqt_hog",
+   "Edit": "noise",
+   "Song": "Reginald Earth",
+   "Track ID": "fma_073568",
+   "Genre": "Folk",
+   "Closest clean song": "Reginald Earth",
+   "Closest clean ID": "fma_073568",
+   "Relative drift": 0.24450968205928802,
+   "Edit strength": 16.063409337371592
+  },
+  {
+   "space": "cqt_hog",
+   "Edit": "lowpass",
+   "Song": "Abre La Ventana",
+   "Track ID": "fma_011671",
+   "Genre": "International",
+   "Closest clean song": "Abre La Ventana",
+   "Closest clean ID": "fma_011671",
+   "Relative drift": 0.3752340078353882,
+   "Edit strength": 2067.09616378302
+  },
+  {
+   "space": "cqt_lbp",
+   "Edit": "gain",
+   "Song": "three lullabies 1",
+   "Track ID": "fma_046718",
+   "Genre": "Experimental",
+   "Closest clean song": "three lullabies 1",
+   "Closest clean ID": "fma_046718",
+   "Relative drift": 0.02727201022207737,
+   "Edit strength": -14.567281988671635
+  },
+  {
+   "space": "cqt_lbp",
+   "Edit": "pitch",
+   "Song": "Monder",
+   "Track ID": "fma_126220",
+   "Genre": "Instrumental",
+   "Closest clean song": "Monder",
+   "Closest clean ID": "fma_126220",
+   "Relative drift": 0.38091519474983215,
+   "Edit strength": -2.99748674013353
+  },
+  {
+   "space": "cqt_lbp",
+   "Edit": "tempo",
+   "Song": "Stani Mome",
+   "Track ID": "fma_080775",
+   "Genre": "International",
+   "Closest clean song": "21st Century Dub Cloud",
+   "Closest clean ID": "fma_051999",
+   "Relative drift": 9.981764793395996,
+   "Edit strength": 1.1787195577715308
+  },
+  {
+   "space": "cqt_lbp",
+   "Edit": "noise",
+   "Song": "All the World",
+   "Track ID": "fma_056521",
+   "Genre": "Folk",
+   "Closest clean song": "Dance To Your Daddy, In Some Ladys Garden, Come Along Everybody",
+   "Closest clean ID": "fma_084009",
+   "Relative drift": 0.5982081294059753,
+   "Edit strength": 21.53879546669291
+  },
+  {
+   "space": "cqt_lbp",
+   "Edit": "lowpass",
+   "Song": "Punk Rock",
+   "Track ID": "fma_004838",
+   "Genre": "Rock",
+   "Closest clean song": "Library",
+   "Closest clean ID": "fma_044355",
+   "Relative drift": 2.889049530029297,
+   "Edit strength": 1908.4085087770793
+  },
+  {
+   "space": "cqt_pixels",
+   "Edit": "gain",
+   "Song": "three lullabies 1",
+   "Track ID": "fma_046718",
+   "Genre": "Experimental",
+   "Closest clean song": "three lullabies 1",
+   "Closest clean ID": "fma_046718",
+   "Relative drift": 0.0002184282784583047,
+   "Edit strength": -14.567281988671635
+  },
+  {
+   "space": "cqt_pixels",
+   "Edit": "pitch",
+   "Song": "Diner Gothic - Closing",
+   "Track ID": "fma_114533",
+   "Genre": "Instrumental",
+   "Closest clean song": "Diner Gothic - Closing",
+   "Closest clean ID": "fma_114533",
+   "Relative drift": 0.6294322609901428,
+   "Edit strength": -2.3545747987287946
+  },
+  {
+   "space": "cqt_pixels",
+   "Edit": "tempo",
+   "Song": "The King and the Queen",
+   "Track ID": "fma_137425",
+   "Genre": "Rock",
+   "Closest clean song": "I Don't Wanna Speak",
+   "Closest clean ID": "fma_021677",
+   "Relative drift": 2.6889138221740723,
+   "Edit strength": 1.1580906992679731
+  },
+  {
+   "space": "cqt_pixels",
+   "Edit": "noise",
+   "Song": "Kraken in the harbor of Primston",
+   "Track ID": "fma_113787",
+   "Genre": "Instrumental",
+   "Closest clean song": "Kraken in the harbor of Primston",
+   "Closest clean ID": "fma_113787",
+   "Relative drift": 0.17031581699848175,
+   "Edit strength": 16.743951694017284
+  },
+  {
+   "space": "cqt_pixels",
+   "Edit": "lowpass",
+   "Song": "Punk Rock",
+   "Track ID": "fma_004838",
+   "Genre": "Rock",
+   "Closest clean song": "My Darling Grace",
+   "Closest clean ID": "fma_047665",
+   "Relative drift": 1.005545973777771,
+   "Edit strength": 1908.4085087770793
+  },
+  {
+   "space": "cqt_pca",
+   "Edit": "gain",
+   "Song": "three lullabies 1",
+   "Track ID": "fma_046718",
+   "Genre": "Experimental",
+   "Closest clean song": "three lullabies 1",
+   "Closest clean ID": "fma_046718",
+   "Relative drift": 3.5879009374184534e-05,
+   "Edit strength": -14.567281988671635
+  },
+  {
+   "space": "cqt_pca",
+   "Edit": "pitch",
+   "Song": "human nature is nature nature",
+   "Track ID": "fma_119118",
+   "Genre": "Experimental",
+   "Closest clean song": "human nature is nature nature",
+   "Closest clean ID": "fma_119118",
+   "Relative drift": 0.5067027807235718,
+   "Edit strength": 2.986169163861013
+  },
+  {
+   "space": "cqt_pca",
+   "Edit": "tempo",
+   "Song": "The King and the Queen",
+   "Track ID": "fma_137425",
+   "Genre": "Rock",
+   "Closest clean song": "Still Balling",
+   "Closest clean ID": "fma_075935",
+   "Relative drift": 0.9713451266288757,
+   "Edit strength": 1.1580906992679731
+  },
+  {
+   "space": "cqt_pca",
+   "Edit": "noise",
+   "Song": "AM Set Instrumental     {Both Nice}",
+   "Track ID": "fma_011785",
+   "Genre": "Hip-Hop",
+   "Closest clean song": "AM Set Instrumental     {Both Nice}",
+   "Closest clean ID": "fma_011785",
+   "Relative drift": 0.07662834972143173,
+   "Edit strength": 15.372717918108945
+  },
+  {
+   "space": "cqt_pca",
+   "Edit": "lowpass",
+   "Song": "Punk Rock",
+   "Track ID": "fma_004838",
+   "Genre": "Rock",
+   "Closest clean song": "Flying",
+   "Closest clean ID": "fma_069182",
+   "Relative drift": 0.49607881903648376,
+   "Edit strength": 1908.4085087770793
+  }
+ ],
+ "paired": [
+  {
+   "space": "CLAP",
+   "edit": "All",
+   "songs": 250,
+   "relative_drift": 0.25850117206573486,
+   "identity": 0.872,
+   "overlap": 0.5984,
+   "clean_precision": 0.4572,
+   "changed_precision": 0.40879999999999994,
+   "precision_change": -0.0484,
+   "change_ci95": [
+    -0.0692,
+    -0.028400000000000005
+   ]
+  },
+  {
+   "space": "CLAP",
+   "edit": "gain",
+   "songs": 50,
+   "relative_drift": 0.0893288105726242,
+   "identity": 1.0,
+   "overlap": 0.746,
+   "clean_precision": 0.452,
+   "changed_precision": 0.442,
+   "precision_change": -0.01,
+   "change_ci95": [
+    -0.032,
+    0.011999999999999997
+   ]
+  },
+  {
+   "space": "CLAP",
+   "edit": "pitch",
+   "songs": 50,
+   "relative_drift": 0.2261941283941269,
+   "identity": 0.98,
+   "overlap": 0.67,
+   "clean_precision": 0.452,
+   "changed_precision": 0.414,
+   "precision_change": -0.038000000000000006,
+   "change_ci95": [
+    -0.076,
+    -0.0019500000000000435
+   ]
+  },
+  {
+   "space": "CLAP",
+   "edit": "tempo",
+   "songs": 50,
+   "relative_drift": 0.22492721676826477,
+   "identity": 1.0,
+   "overlap": 0.612,
+   "clean_precision": 0.3940000000000001,
+   "changed_precision": 0.406,
+   "precision_change": 0.012,
+   "change_ci95": [
+    -0.032,
+    0.05
+   ]
+  },
+  {
+   "space": "CLAP",
+   "edit": "noise",
+   "songs": 50,
+   "relative_drift": 0.2531532347202301,
+   "identity": 0.9,
+   "overlap": 0.622,
+   "clean_precision": 0.456,
+   "changed_precision": 0.3940000000000001,
+   "precision_change": -0.06200000000000001,
+   "change_ci95": [
+    -0.11,
+    -0.014000000000000007
+   ]
+  },
+  {
+   "space": "CLAP",
+   "edit": "lowpass",
+   "songs": 50,
+   "relative_drift": 0.4989023506641388,
+   "identity": 0.48,
+   "overlap": 0.342,
+   "clean_precision": 0.5319999999999999,
+   "changed_precision": 0.38800000000000007,
+   "precision_change": -0.14400000000000002,
+   "change_ci95": [
+    -0.198,
+    -0.094
+   ]
+  },
+  {
+   "space": "MERT",
+   "edit": "All",
+   "songs": 250,
+   "relative_drift": 0.19496573507785797,
+   "identity": 0.892,
+   "overlap": 0.748,
+   "clean_precision": 0.2248,
+   "changed_precision": 0.2088,
+   "precision_change": -0.016,
+   "change_ci95": [
+    -0.028799999999999996,
+    -0.002400000000000001
+   ]
+  },
+  {
+   "space": "MERT",
+   "edit": "gain",
+   "songs": 50,
+   "relative_drift": 1.079478238352749e-06,
+   "identity": 1.0,
+   "overlap": 1.0,
+   "clean_precision": 0.212,
+   "changed_precision": 0.212,
+   "precision_change": 0.0,
+   "change_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "space": "MERT",
+   "edit": "pitch",
+   "songs": 50,
+   "relative_drift": 0.6116378307342529,
+   "identity": 0.52,
+   "overlap": 0.508,
+   "clean_precision": 0.192,
+   "changed_precision": 0.182,
+   "precision_change": -0.010000000000000002,
+   "change_ci95": [
+    -0.046000000000000006,
+    0.029999999999999995
+   ]
+  },
+  {
+   "space": "MERT",
+   "edit": "tempo",
+   "songs": 50,
+   "relative_drift": 0.10160072147846222,
+   "identity": 1.0,
+   "overlap": 0.7440000000000001,
+   "clean_precision": 0.20600000000000002,
+   "changed_precision": 0.21600000000000003,
+   "precision_change": 0.01,
+   "change_ci95": [
+    -0.016,
+    0.038
+   ]
+  },
+  {
+   "space": "MERT",
+   "edit": "noise",
+   "songs": 50,
+   "relative_drift": 0.054747533053159714,
+   "identity": 1.0,
+   "overlap": 0.84,
+   "clean_precision": 0.226,
+   "changed_precision": 0.21,
+   "precision_change": -0.016,
+   "change_ci95": [
+    -0.034,
+    0.0039999999999999975
+   ]
+  },
+  {
+   "space": "MERT",
+   "edit": "lowpass",
+   "songs": 50,
+   "relative_drift": 0.20684151351451874,
+   "identity": 0.94,
+   "overlap": 0.6479999999999998,
+   "clean_precision": 0.28800000000000003,
+   "changed_precision": 0.22400000000000003,
+   "precision_change": -0.064,
+   "change_ci95": [
+    -0.10799999999999998,
+    -0.024000000000000004
+   ]
+  },
+  {
+   "space": "Handcrafted",
+   "edit": "All",
+   "songs": 250,
+   "relative_drift": 0.319700208580793,
+   "identity": 0.98,
+   "overlap": 0.6092000000000001,
+   "clean_precision": 0.27720000000000006,
+   "changed_precision": 0.26039999999999996,
+   "precision_change": -0.016799999999999995,
+   "change_ci95": [
+    -0.032799999999999996,
+    9.999999999991803e-06
+   ]
+  },
+  {
+   "space": "Handcrafted",
+   "edit": "gain",
+   "songs": 50,
+   "relative_drift": 0.14217946847926854,
+   "identity": 1.0,
+   "overlap": 0.6140000000000001,
+   "clean_precision": 0.22399999999999998,
+   "changed_precision": 0.23199999999999998,
+   "precision_change": 0.007999999999999997,
+   "change_ci95": [
+    -0.027999999999999997,
+    0.04404999999999996
+   ]
+  },
+  {
+   "space": "Handcrafted",
+   "edit": "pitch",
+   "songs": 50,
+   "relative_drift": 0.37062146676740854,
+   "identity": 0.9,
+   "overlap": 0.594,
+   "clean_precision": 0.26599999999999996,
+   "changed_precision": 0.256,
+   "precision_change": -0.009999999999999997,
+   "change_ci95": [
+    -0.05399999999999999,
+    0.026000000000000006
+   ]
+  },
+  {
+   "space": "Handcrafted",
+   "edit": "tempo",
+   "songs": 50,
+   "relative_drift": 0.25378130498213064,
+   "identity": 1.0,
+   "overlap": 0.5680000000000001,
+   "clean_precision": 0.28,
+   "changed_precision": 0.28,
+   "precision_change": 1.6653345369377347e-18,
+   "change_ci95": [
+    -0.032,
+    0.032
+   ]
+  },
+  {
+   "space": "Handcrafted",
+   "edit": "noise",
+   "songs": 50,
+   "relative_drift": 0.24820054440562056,
+   "identity": 1.0,
+   "overlap": 0.6380000000000001,
+   "clean_precision": 0.27599999999999997,
+   "changed_precision": 0.252,
+   "precision_change": -0.023999999999999994,
+   "change_ci95": [
+    -0.06199999999999999,
+    0.015999999999999993
+   ]
+  },
+  {
+   "space": "Handcrafted",
+   "edit": "lowpass",
+   "songs": 50,
+   "relative_drift": 0.5837182582695367,
+   "identity": 1.0,
+   "overlap": 0.632,
+   "clean_precision": 0.3399999999999999,
+   "changed_precision": 0.282,
+   "precision_change": -0.05800000000000001,
+   "change_ci95": [
+    -0.092,
+    -0.022000000000000006
+   ]
+  },
+  {
+   "space": "stft_hog",
+   "edit": "All",
+   "songs": 250,
+   "relative_drift": 0.8365628719329834,
+   "identity": 0.7,
+   "overlap": 0.5732,
+   "clean_precision": 0.19560000000000002,
+   "changed_precision": 0.1832,
+   "precision_change": -0.012400000000000001,
+   "change_ci95": [
+    -0.0296,
+    0.005199999999999998
+   ]
+  },
+  {
+   "space": "stft_hog",
+   "edit": "gain",
+   "songs": 50,
+   "relative_drift": 5.558305474551162e-06,
+   "identity": 1.0,
+   "overlap": 1.0,
+   "clean_precision": 0.2,
+   "changed_precision": 0.2,
+   "precision_change": 0.0,
+   "change_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "space": "stft_hog",
+   "edit": "pitch",
+   "songs": 50,
+   "relative_drift": 0.18747927248477936,
+   "identity": 1.0,
+   "overlap": 0.7339999999999999,
+   "clean_precision": 0.206,
+   "changed_precision": 0.20799999999999996,
+   "precision_change": 0.0020000000000000018,
+   "change_ci95": [
+    -0.02005,
+    0.024000000000000004
+   ]
+  },
+  {
+   "space": "stft_hog",
+   "edit": "tempo",
+   "songs": 50,
+   "relative_drift": 0.4969659149646759,
+   "identity": 0.8,
+   "overlap": 0.6140000000000001,
+   "clean_precision": 0.17,
+   "changed_precision": 0.154,
+   "precision_change": -0.016000000000000004,
+   "change_ci95": [
+    -0.048,
+    0.013999999999999999
+   ]
+  },
+  {
+   "space": "stft_hog",
+   "edit": "noise",
+   "songs": 50,
+   "relative_drift": 0.3654341995716095,
+   "identity": 0.64,
+   "overlap": 0.41600000000000004,
+   "clean_precision": 0.17399999999999996,
+   "changed_precision": 0.15399999999999997,
+   "precision_change": -0.02,
+   "change_ci95": [
+    -0.05600000000000001,
+    0.016049999999999953
+   ]
+  },
+  {
+   "space": "stft_hog",
+   "edit": "lowpass",
+   "songs": 50,
+   "relative_drift": 3.1329293251037598,
+   "identity": 0.06,
+   "overlap": 0.102,
+   "clean_precision": 0.22800000000000004,
+   "changed_precision": 0.2,
+   "precision_change": -0.028000000000000004,
+   "change_ci95": [
+    -0.09405000000000002,
+    0.03799999999999999
+   ]
+  },
+  {
+   "space": "stft_lbp",
+   "edit": "All",
+   "songs": 250,
+   "relative_drift": 3.1973257064819336,
+   "identity": 0.548,
+   "overlap": 0.48080000000000006,
+   "clean_precision": 0.21880000000000002,
+   "changed_precision": 0.1836,
+   "precision_change": -0.035199999999999995,
+   "change_ci95": [
+    -0.05721,
+    -0.016
+   ]
+  },
+  {
+   "space": "stft_lbp",
+   "edit": "gain",
+   "songs": 50,
+   "relative_drift": 2.3576012608828023e-06,
+   "identity": 1.0,
+   "overlap": 1.0,
+   "clean_precision": 0.20600000000000002,
+   "changed_precision": 0.20600000000000002,
+   "precision_change": 0.0,
+   "change_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "space": "stft_lbp",
+   "edit": "pitch",
+   "songs": 50,
+   "relative_drift": 0.12675152719020844,
+   "identity": 0.96,
+   "overlap": 0.672,
+   "clean_precision": 0.226,
+   "changed_precision": 0.21999999999999997,
+   "precision_change": -0.006000000000000005,
+   "change_ci95": [
+    -0.03000000000000001,
+    0.01999999999999999
+   ]
+  },
+  {
+   "space": "stft_lbp",
+   "edit": "tempo",
+   "songs": 50,
+   "relative_drift": 2.024641752243042,
+   "identity": 0.46,
+   "overlap": 0.41400000000000003,
+   "clean_precision": 0.218,
+   "changed_precision": 0.21,
+   "precision_change": -0.008,
+   "change_ci95": [
+    -0.05399999999999999,
+    0.039999999999999994
+   ]
+  },
+  {
+   "space": "stft_lbp",
+   "edit": "noise",
+   "songs": 50,
+   "relative_drift": 0.4897304177284241,
+   "identity": 0.32,
+   "overlap": 0.27799999999999997,
+   "clean_precision": 0.19,
+   "changed_precision": 0.132,
+   "precision_change": -0.057999999999999996,
+   "change_ci95": [
+    -0.10799999999999997,
+    -0.009999999999999995
+   ]
+  },
+  {
+   "space": "stft_lbp",
+   "edit": "lowpass",
+   "songs": 50,
+   "relative_drift": 13.345501899719238,
+   "identity": 0.0,
+   "overlap": 0.04,
+   "clean_precision": 0.254,
+   "changed_precision": 0.15,
+   "precision_change": -0.10399999999999998,
+   "change_ci95": [
+    -0.17800000000000002,
+    -0.036000000000000004
+   ]
+  },
+  {
+   "space": "stft_pixels",
+   "edit": "All",
+   "songs": 250,
+   "relative_drift": 0.9788234829902649,
+   "identity": 0.58,
+   "overlap": 0.536,
+   "clean_precision": 0.22440000000000002,
+   "changed_precision": 0.1812,
+   "precision_change": -0.0432,
+   "change_ci95": [
+    -0.06281,
+    -0.022800000000000004
+   ]
+  },
+  {
+   "space": "stft_pixels",
+   "edit": "gain",
+   "songs": 50,
+   "relative_drift": 6.781163847335847e-06,
+   "identity": 1.0,
+   "overlap": 1.0,
+   "clean_precision": 0.21,
+   "changed_precision": 0.21,
+   "precision_change": 0.0,
+   "change_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "space": "stft_pixels",
+   "edit": "pitch",
+   "songs": 50,
+   "relative_drift": 0.09479153901338577,
+   "identity": 1.0,
+   "overlap": 0.75,
+   "clean_precision": 0.22,
+   "changed_precision": 0.2,
+   "precision_change": -0.02,
+   "change_ci95": [
+    -0.044,
+    0.0
+   ]
+  },
+  {
+   "space": "stft_pixels",
+   "edit": "tempo",
+   "songs": 50,
+   "relative_drift": 0.761201024055481,
+   "identity": 0.48,
+   "overlap": 0.542,
+   "clean_precision": 0.214,
+   "changed_precision": 0.188,
+   "precision_change": -0.025999999999999995,
+   "change_ci95": [
+    -0.06605,
+    0.012049999999999965
+   ]
+  },
+  {
+   "space": "stft_pixels",
+   "edit": "noise",
+   "songs": 50,
+   "relative_drift": 0.42806899547576904,
+   "identity": 0.28,
+   "overlap": 0.256,
+   "clean_precision": 0.19399999999999998,
+   "changed_precision": 0.138,
+   "precision_change": -0.05600000000000001,
+   "change_ci95": [
+    -0.128,
+    0.011999999999999997
+   ]
+  },
+  {
+   "space": "stft_pixels",
+   "edit": "lowpass",
+   "songs": 50,
+   "relative_drift": 3.610048770904541,
+   "identity": 0.14,
+   "overlap": 0.132,
+   "clean_precision": 0.284,
+   "changed_precision": 0.16999999999999996,
+   "precision_change": -0.114,
+   "change_ci95": [
+    -0.16,
+    -0.07
+   ]
+  },
+  {
+   "space": "stft_pca",
+   "edit": "All",
+   "songs": 250,
+   "relative_drift": 0.3675149977207184,
+   "identity": 0.556,
+   "overlap": 0.5528000000000001,
+   "clean_precision": 0.2328,
+   "changed_precision": 0.19319999999999998,
+   "precision_change": -0.0396,
+   "change_ci95": [
+    -0.062,
+    -0.019600000000000006
+   ]
+  },
+  {
+   "space": "stft_pca",
+   "edit": "gain",
+   "songs": 50,
+   "relative_drift": 1.879939759419358e-07,
+   "identity": 1.0,
+   "overlap": 1.0,
+   "clean_precision": 0.23,
+   "changed_precision": 0.23,
+   "precision_change": 0.0,
+   "change_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "space": "stft_pca",
+   "edit": "pitch",
+   "songs": 50,
+   "relative_drift": 0.057569388300180435,
+   "identity": 0.96,
+   "overlap": 0.7520000000000002,
+   "clean_precision": 0.20800000000000002,
+   "changed_precision": 0.22200000000000003,
+   "precision_change": 0.013999999999999995,
+   "change_ci95": [
+    -0.010000000000000009,
+    0.041999999999999996
+   ]
+  },
+  {
+   "space": "stft_pca",
+   "edit": "tempo",
+   "songs": 50,
+   "relative_drift": 0.4354115426540375,
+   "identity": 0.3,
+   "overlap": 0.4019999999999999,
+   "clean_precision": 0.21,
+   "changed_precision": 0.20800000000000002,
+   "precision_change": -0.002000000000000006,
+   "change_ci95": [
+    -0.05800000000000001,
+    0.05604999999999996
+   ]
+  },
+  {
+   "space": "stft_pca",
+   "edit": "noise",
+   "songs": 50,
+   "relative_drift": 0.40401798486709595,
+   "identity": 0.36,
+   "overlap": 0.368,
+   "clean_precision": 0.198,
+   "changed_precision": 0.124,
+   "precision_change": -0.07400000000000001,
+   "change_ci95": [
+    -0.13999999999999999,
+    -0.018000000000000002
+   ]
+  },
+  {
+   "space": "stft_pca",
+   "edit": "lowpass",
+   "songs": 50,
+   "relative_drift": 0.9405758380889893,
+   "identity": 0.16,
+   "overlap": 0.242,
+   "clean_precision": 0.31799999999999995,
+   "changed_precision": 0.182,
+   "precision_change": -0.136,
+   "change_ci95": [
+    -0.19,
+    -0.08395000000000004
+   ]
+  },
+  {
+   "space": "mel_hog",
+   "edit": "All",
+   "songs": 250,
+   "relative_drift": 0.386753648519516,
+   "identity": 0.908,
+   "overlap": 0.6968,
+   "clean_precision": 0.21440000000000003,
+   "changed_precision": 0.202,
+   "precision_change": -0.012399999999999998,
+   "change_ci95": [
+    -0.0256,
+    8.93729534823246e-19
+   ]
+  },
+  {
+   "space": "mel_hog",
+   "edit": "gain",
+   "songs": 50,
+   "relative_drift": 3.6184435430186568e-06,
+   "identity": 1.0,
+   "overlap": 0.998,
+   "clean_precision": 0.196,
+   "changed_precision": 0.19399999999999998,
+   "precision_change": -0.002,
+   "change_ci95": [
+    -0.006000000000000001,
+    0.0
+   ]
+  },
+  {
+   "space": "mel_hog",
+   "edit": "pitch",
+   "songs": 50,
+   "relative_drift": 0.16860252618789673,
+   "identity": 1.0,
+   "overlap": 0.7660000000000001,
+   "clean_precision": 0.23,
+   "changed_precision": 0.21999999999999997,
+   "precision_change": -0.009999999999999998,
+   "change_ci95": [
+    -0.036,
+    0.013999999999999999
+   ]
+  },
+  {
+   "space": "mel_hog",
+   "edit": "tempo",
+   "songs": 50,
+   "relative_drift": 0.4849151372909546,
+   "identity": 0.88,
+   "overlap": 0.7060000000000001,
+   "clean_precision": 0.182,
+   "changed_precision": 0.16400000000000003,
+   "precision_change": -0.018,
+   "change_ci95": [
+    -0.04405,
+    0.007999999999999998
+   ]
+  },
+  {
+   "space": "mel_hog",
+   "edit": "noise",
+   "songs": 50,
+   "relative_drift": 0.15456822514533997,
+   "identity": 0.94,
+   "overlap": 0.722,
+   "clean_precision": 0.226,
+   "changed_precision": 0.22599999999999998,
+   "precision_change": 5.551115123125783e-19,
+   "change_ci95": [
+    -0.024,
+    0.024
+   ]
+  },
+  {
+   "space": "mel_hog",
+   "edit": "lowpass",
+   "songs": 50,
+   "relative_drift": 1.1256787776947021,
+   "identity": 0.72,
+   "overlap": 0.292,
+   "clean_precision": 0.23800000000000002,
+   "changed_precision": 0.20600000000000002,
+   "precision_change": -0.03200000000000001,
+   "change_ci95": [
+    -0.08405,
+    0.016
+   ]
+  },
+  {
+   "space": "mel_lbp",
+   "edit": "All",
+   "songs": 250,
+   "relative_drift": 3.189835786819458,
+   "identity": 0.644,
+   "overlap": 0.5164000000000001,
+   "clean_precision": 0.2456,
+   "changed_precision": 0.2028,
+   "precision_change": -0.0428,
+   "change_ci95": [
+    -0.0636,
+    -0.02119000000000001
+   ]
+  },
+  {
+   "space": "mel_lbp",
+   "edit": "gain",
+   "songs": 50,
+   "relative_drift": 1.5970076674420852e-06,
+   "identity": 1.0,
+   "overlap": 1.0,
+   "clean_precision": 0.24600000000000002,
+   "changed_precision": 0.24600000000000002,
+   "precision_change": 0.0,
+   "change_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "space": "mel_lbp",
+   "edit": "pitch",
+   "songs": 50,
+   "relative_drift": 0.1394464522600174,
+   "identity": 0.96,
+   "overlap": 0.66,
+   "clean_precision": 0.228,
+   "changed_precision": 0.23199999999999998,
+   "precision_change": 0.003999999999999999,
+   "change_ci95": [
+    -0.024,
+    0.033999999999999996
+   ]
+  },
+  {
+   "space": "mel_lbp",
+   "edit": "tempo",
+   "songs": 50,
+   "relative_drift": 2.7365174293518066,
+   "identity": 0.56,
+   "overlap": 0.442,
+   "clean_precision": 0.228,
+   "changed_precision": 0.18,
+   "precision_change": -0.048,
+   "change_ci95": [
+    -0.08800000000000001,
+    -0.003999999999999996
+   ]
+  },
+  {
+   "space": "mel_lbp",
+   "edit": "noise",
+   "songs": 50,
+   "relative_drift": 0.30099812150001526,
+   "identity": 0.7,
+   "overlap": 0.44,
+   "clean_precision": 0.19799999999999998,
+   "changed_precision": 0.19,
+   "precision_change": -0.008000000000000005,
+   "change_ci95": [
+    -0.05,
+    0.031999999999999994
+   ]
+  },
+  {
+   "space": "mel_lbp",
+   "edit": "lowpass",
+   "songs": 50,
+   "relative_drift": 12.77221393585205,
+   "identity": 0.0,
+   "overlap": 0.04,
+   "clean_precision": 0.32799999999999996,
+   "changed_precision": 0.166,
+   "precision_change": -0.162,
+   "change_ci95": [
+    -0.23199999999999998,
+    -0.08995000000000003
+   ]
+  },
+  {
+   "space": "mel_pixels",
+   "edit": "All",
+   "songs": 250,
+   "relative_drift": 0.8271896839141846,
+   "identity": 0.652,
+   "overlap": 0.5808,
+   "clean_precision": 0.22760000000000002,
+   "changed_precision": 0.1804,
+   "precision_change": -0.047200000000000006,
+   "change_ci95": [
+    -0.06559999999999999,
+    -0.0308
+   ]
+  },
+  {
+   "space": "mel_pixels",
+   "edit": "gain",
+   "songs": 50,
+   "relative_drift": 9.429914825886954e-06,
+   "identity": 1.0,
+   "overlap": 1.0,
+   "clean_precision": 0.19399999999999998,
+   "changed_precision": 0.19399999999999998,
+   "precision_change": 0.0,
+   "change_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "space": "mel_pixels",
+   "edit": "pitch",
+   "songs": 50,
+   "relative_drift": 0.15714964270591736,
+   "identity": 1.0,
+   "overlap": 0.81,
+   "clean_precision": 0.20600000000000002,
+   "changed_precision": 0.192,
+   "precision_change": -0.013999999999999999,
+   "change_ci95": [
+    -0.034,
+    0.0060000000000000045
+   ]
+  },
+  {
+   "space": "mel_pixels",
+   "edit": "tempo",
+   "songs": 50,
+   "relative_drift": 1.148374319076538,
+   "identity": 0.5,
+   "overlap": 0.5700000000000001,
+   "clean_precision": 0.23399999999999999,
+   "changed_precision": 0.2,
+   "precision_change": -0.034,
+   "change_ci95": [
+    -0.068,
+    -0.0020000000000000018
+   ]
+  },
+  {
+   "space": "mel_pixels",
+   "edit": "noise",
+   "songs": 50,
+   "relative_drift": 0.23240220546722412,
+   "identity": 0.58,
+   "overlap": 0.382,
+   "clean_precision": 0.20800000000000002,
+   "changed_precision": 0.14,
+   "precision_change": -0.068,
+   "change_ci95": [
+    -0.11799999999999997,
+    -0.022000000000000002
+   ]
+  },
+  {
+   "space": "mel_pixels",
+   "edit": "lowpass",
+   "songs": 50,
+   "relative_drift": 2.598012924194336,
+   "identity": 0.18,
+   "overlap": 0.142,
+   "clean_precision": 0.296,
+   "changed_precision": 0.176,
+   "precision_change": -0.12,
+   "change_ci95": [
+    -0.17400000000000002,
+    -0.06595000000000005
+   ]
+  },
+  {
+   "space": "mel_pca",
+   "edit": "All",
+   "songs": 250,
+   "relative_drift": 0.3114173114299774,
+   "identity": 0.7,
+   "overlap": 0.578,
+   "clean_precision": 0.22719999999999999,
+   "changed_precision": 0.1912,
+   "precision_change": -0.036,
+   "change_ci95": [
+    -0.060000000000000005,
+    -0.015600000000000006
+   ]
+  },
+  {
+   "space": "mel_pca",
+   "edit": "gain",
+   "songs": 50,
+   "relative_drift": 2.4765401462900627e-07,
+   "identity": 1.0,
+   "overlap": 1.0,
+   "clean_precision": 0.20400000000000001,
+   "changed_precision": 0.20400000000000001,
+   "precision_change": 0.0,
+   "change_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "space": "mel_pca",
+   "edit": "pitch",
+   "songs": 50,
+   "relative_drift": 0.16948513686656952,
+   "identity": 0.92,
+   "overlap": 0.6960000000000001,
+   "clean_precision": 0.214,
+   "changed_precision": 0.23199999999999998,
+   "precision_change": 0.017999999999999995,
+   "change_ci95": [
+    -0.010000000000000004,
+    0.046000000000000006
+   ]
+  },
+  {
+   "space": "mel_pca",
+   "edit": "tempo",
+   "songs": 50,
+   "relative_drift": 0.47398728132247925,
+   "identity": 0.46,
+   "overlap": 0.478,
+   "clean_precision": 0.22,
+   "changed_precision": 0.206,
+   "precision_change": -0.01400000000000001,
+   "change_ci95": [
+    -0.06000000000000001,
+    0.027999999999999997
+   ]
+  },
+  {
+   "space": "mel_pca",
+   "edit": "noise",
+   "songs": 50,
+   "relative_drift": 0.16850021481513977,
+   "identity": 0.78,
+   "overlap": 0.47199999999999986,
+   "clean_precision": 0.18600000000000003,
+   "changed_precision": 0.138,
+   "precision_change": -0.048,
+   "change_ci95": [
+    -0.11,
+    0.009999999999999995
+   ]
+  },
+  {
+   "space": "mel_pca",
+   "edit": "lowpass",
+   "songs": 50,
+   "relative_drift": 0.745113730430603,
+   "identity": 0.34,
+   "overlap": 0.244,
+   "clean_precision": 0.312,
+   "changed_precision": 0.176,
+   "precision_change": -0.136,
+   "change_ci95": [
+    -0.19605,
+    -0.07800000000000001
+   ]
+  },
+  {
+   "space": "cqt_hog",
+   "edit": "All",
+   "songs": 250,
+   "relative_drift": 0.2046506553888321,
+   "identity": 0.984,
+   "overlap": 0.782,
+   "clean_precision": 0.2164,
+   "changed_precision": 0.216,
+   "precision_change": -0.00040000000000000127,
+   "change_ci95": [
+    -0.011210000000000003,
+    0.012009999999999991
+   ]
+  },
+  {
+   "space": "cqt_hog",
+   "edit": "gain",
+   "songs": 50,
+   "relative_drift": 5.251084439805709e-05,
+   "identity": 1.0,
+   "overlap": 0.998,
+   "clean_precision": 0.20800000000000002,
+   "changed_precision": 0.20800000000000002,
+   "precision_change": 0.0,
+   "change_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "space": "cqt_hog",
+   "edit": "pitch",
+   "songs": 50,
+   "relative_drift": 0.2484551966190338,
+   "identity": 1.0,
+   "overlap": 0.6679999999999999,
+   "clean_precision": 0.22399999999999995,
+   "changed_precision": 0.19999999999999996,
+   "precision_change": -0.024000000000000004,
+   "change_ci95": [
+    -0.054000000000000006,
+    0.005999999999999998
+   ]
+  },
+  {
+   "space": "cqt_hog",
+   "edit": "tempo",
+   "songs": 50,
+   "relative_drift": 0.5724379420280457,
+   "identity": 0.92,
+   "overlap": 0.6399999999999999,
+   "clean_precision": 0.18399999999999994,
+   "changed_precision": 0.19200000000000003,
+   "precision_change": 0.007999999999999998,
+   "change_ci95": [
+    -0.028000000000000004,
+    0.044000000000000004
+   ]
+  },
+  {
+   "space": "cqt_hog",
+   "edit": "noise",
+   "songs": 50,
+   "relative_drift": 0.08866947889328003,
+   "identity": 1.0,
+   "overlap": 0.85,
+   "clean_precision": 0.17800000000000002,
+   "changed_precision": 0.18600000000000003,
+   "precision_change": 0.008000000000000002,
+   "change_ci95": [
+    -0.009999999999999998,
+    0.026000000000000006
+   ]
+  },
+  {
+   "space": "cqt_hog",
+   "edit": "lowpass",
+   "songs": 50,
+   "relative_drift": 0.11363809555768967,
+   "identity": 1.0,
+   "overlap": 0.754,
+   "clean_precision": 0.28800000000000003,
+   "changed_precision": 0.294,
+   "precision_change": 0.006000000000000003,
+   "change_ci95": [
+    -0.025999999999999992,
+    0.04
+   ]
+  },
+  {
+   "space": "cqt_lbp",
+   "edit": "All",
+   "songs": 250,
+   "relative_drift": 0.6255124807357788,
+   "identity": 0.848,
+   "overlap": 0.7192000000000001,
+   "clean_precision": 0.2112,
+   "changed_precision": 0.208,
+   "precision_change": -0.0031999999999999976,
+   "change_ci95": [
+    -0.01721,
+    0.0104
+   ]
+  },
+  {
+   "space": "cqt_lbp",
+   "edit": "gain",
+   "songs": 50,
+   "relative_drift": 0.0005493499338626862,
+   "identity": 1.0,
+   "overlap": 0.998,
+   "clean_precision": 0.21599999999999997,
+   "changed_precision": 0.21599999999999997,
+   "precision_change": 0.0,
+   "change_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "space": "cqt_lbp",
+   "edit": "pitch",
+   "songs": 50,
+   "relative_drift": 0.12914466857910156,
+   "identity": 0.96,
+   "overlap": 0.6980000000000001,
+   "clean_precision": 0.204,
+   "changed_precision": 0.22,
+   "precision_change": 0.016000000000000004,
+   "change_ci95": [
+    -0.016,
+    0.05000000000000001
+   ]
+  },
+  {
+   "space": "cqt_lbp",
+   "edit": "tempo",
+   "songs": 50,
+   "relative_drift": 2.4122111797332764,
+   "identity": 0.58,
+   "overlap": 0.514,
+   "clean_precision": 0.21199999999999997,
+   "changed_precision": 0.17200000000000004,
+   "precision_change": -0.039999999999999994,
+   "change_ci95": [
+    -0.072,
+    -0.009950000000000039
+   ]
+  },
+  {
+   "space": "cqt_lbp",
+   "edit": "noise",
+   "songs": 50,
+   "relative_drift": 0.10626936703920364,
+   "identity": 0.92,
+   "overlap": 0.778,
+   "clean_precision": 0.18,
+   "changed_precision": 0.2,
+   "precision_change": 0.02,
+   "change_ci95": [
+    -0.003999999999999999,
+    0.04600000000000001
+   ]
+  },
+  {
+   "space": "cqt_lbp",
+   "edit": "lowpass",
+   "songs": 50,
+   "relative_drift": 0.47938767075538635,
+   "identity": 0.78,
+   "overlap": 0.608,
+   "clean_precision": 0.244,
+   "changed_precision": 0.23199999999999998,
+   "precision_change": -0.011999999999999997,
+   "change_ci95": [
+    -0.057999999999999996,
+    0.03
+   ]
+  },
+  {
+   "space": "cqt_pixels",
+   "edit": "All",
+   "songs": 250,
+   "relative_drift": 0.29134637117385864,
+   "identity": 0.864,
+   "overlap": 0.7620000000000001,
+   "clean_precision": 0.19240000000000002,
+   "changed_precision": 0.1812,
+   "precision_change": -0.0112,
+   "change_ci95": [
+    -0.0216,
+    -0.00040000000000000213
+   ]
+  },
+  {
+   "space": "cqt_pixels",
+   "edit": "gain",
+   "songs": 50,
+   "relative_drift": 1.2976611287740525e-05,
+   "identity": 1.0,
+   "overlap": 1.0,
+   "clean_precision": 0.174,
+   "changed_precision": 0.174,
+   "precision_change": 0.0,
+   "change_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "space": "cqt_pixels",
+   "edit": "pitch",
+   "songs": 50,
+   "relative_drift": 0.20749147236347198,
+   "identity": 0.98,
+   "overlap": 0.7660000000000001,
+   "clean_precision": 0.18,
+   "changed_precision": 0.176,
+   "precision_change": -0.004000000000000001,
+   "change_ci95": [
+    -0.024000000000000004,
+    0.014000000000000004
+   ]
+  },
+  {
+   "space": "cqt_pixels",
+   "edit": "tempo",
+   "songs": 50,
+   "relative_drift": 1.0126621723175049,
+   "identity": 0.46,
+   "overlap": 0.598,
+   "clean_precision": 0.17600000000000002,
+   "changed_precision": 0.162,
+   "precision_change": -0.014000000000000004,
+   "change_ci95": [
+    -0.044000000000000004,
+    0.013999999999999997
+   ]
+  },
+  {
+   "space": "cqt_pixels",
+   "edit": "noise",
+   "songs": 50,
+   "relative_drift": 0.03513229265809059,
+   "identity": 1.0,
+   "overlap": 0.7959999999999999,
+   "clean_precision": 0.172,
+   "changed_precision": 0.16,
+   "precision_change": -0.012000000000000002,
+   "change_ci95": [
+    -0.034,
+    0.006000000000000001
+   ]
+  },
+  {
+   "space": "cqt_pixels",
+   "edit": "lowpass",
+   "songs": 50,
+   "relative_drift": 0.20143277943134308,
+   "identity": 0.88,
+   "overlap": 0.65,
+   "clean_precision": 0.25999999999999995,
+   "changed_precision": 0.23399999999999999,
+   "precision_change": -0.026000000000000006,
+   "change_ci95": [
+    -0.057999999999999996,
+    0.006000000000000001
+   ]
+  },
+  {
+   "space": "cqt_pca",
+   "edit": "All",
+   "songs": 250,
+   "relative_drift": 0.15959863364696503,
+   "identity": 0.88,
+   "overlap": 0.738,
+   "clean_precision": 0.20959999999999998,
+   "changed_precision": 0.1948,
+   "precision_change": -0.014800000000000002,
+   "change_ci95": [
+    -0.0264,
+    -0.004000000000000001
+   ]
+  },
+  {
+   "space": "cqt_pca",
+   "edit": "gain",
+   "songs": 50,
+   "relative_drift": 9.228491535395733e-07,
+   "identity": 1.0,
+   "overlap": 1.0,
+   "clean_precision": 0.188,
+   "changed_precision": 0.188,
+   "precision_change": 0.0,
+   "change_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "space": "cqt_pca",
+   "edit": "pitch",
+   "songs": 50,
+   "relative_drift": 0.18098905682563782,
+   "identity": 0.98,
+   "overlap": 0.652,
+   "clean_precision": 0.19599999999999998,
+   "changed_precision": 0.17800000000000002,
+   "precision_change": -0.018000000000000002,
+   "change_ci95": [
+    -0.044000000000000004,
+    0.006049999999999956
+   ]
+  },
+  {
+   "space": "cqt_pca",
+   "edit": "tempo",
+   "songs": 50,
+   "relative_drift": 0.4847976267337799,
+   "identity": 0.48,
+   "overlap": 0.5219999999999999,
+   "clean_precision": 0.204,
+   "changed_precision": 0.184,
+   "precision_change": -0.020000000000000004,
+   "change_ci95": [
+    -0.055999999999999994,
+    0.015999999999999997
+   ]
+  },
+  {
+   "space": "cqt_pca",
+   "edit": "noise",
+   "songs": 50,
+   "relative_drift": 0.01642501913011074,
+   "identity": 1.0,
+   "overlap": 0.8380000000000001,
+   "clean_precision": 0.20200000000000004,
+   "changed_precision": 0.18199999999999997,
+   "precision_change": -0.02,
+   "change_ci95": [
+    -0.044000000000000004,
+    2.220446049250313e-18
+   ]
+  },
+  {
+   "space": "cqt_pca",
+   "edit": "lowpass",
+   "songs": 50,
+   "relative_drift": 0.11578052490949631,
+   "identity": 0.94,
+   "overlap": 0.6779999999999999,
+   "clean_precision": 0.258,
+   "changed_precision": 0.24199999999999997,
+   "precision_change": -0.016,
+   "change_ci95": [
+    -0.04,
+    0.0059999999999999975
+   ]
+  }
+ ],
+ "clusters": [
+  {
+   "space": "CLAP",
+   "clean_ari": 0.05746540852811458,
+   "edited_ari": 0.06436177900326144,
+   "partition_agreement": 0.1719467169129973,
+   "largest_clean_cluster": 193,
+   "largest_edited_cluster": 129
+  },
+  {
+   "space": "MERT",
+   "clean_ari": 0.0030644488939757706,
+   "edited_ari": 0.0011638013134924138,
+   "partition_agreement": 0.3928052804520751,
+   "largest_clean_cluster": 241,
+   "largest_edited_cluster": 240
+  },
+  {
+   "space": "Handcrafted",
+   "clean_ari": -0.001092224998467331,
+   "edited_ari": -0.00572787319048317,
+   "partition_agreement": 0.5096770145767068,
+   "largest_clean_cluster": 239,
+   "largest_edited_cluster": 225
+  },
+  {
+   "space": "stft_hog",
+   "clean_ari": -0.0033437959342834836,
+   "edited_ari": -0.0031788672752644446,
+   "partition_agreement": 0.12122110877856297,
+   "largest_clean_cluster": 228,
+   "largest_edited_cluster": 195
+  },
+  {
+   "space": "stft_lbp",
+   "clean_ari": -0.0027899114934586285,
+   "edited_ari": 0.0012348792005138125,
+   "partition_agreement": 0.2891913884417886,
+   "largest_clean_cluster": 202,
+   "largest_edited_cluster": 150
+  },
+  {
+   "space": "stft_pixels",
+   "clean_ari": 0.006538984724272837,
+   "edited_ari": -0.0032360703859091,
+   "partition_agreement": 0.36325671450528346,
+   "largest_clean_cluster": 209,
+   "largest_edited_cluster": 163
+  },
+  {
+   "space": "stft_pca",
+   "clean_ari": 0.05837782575864928,
+   "edited_ari": 0.019732182016324405,
+   "partition_agreement": 0.30960241033466196,
+   "largest_clean_cluster": 115,
+   "largest_edited_cluster": 126
+  },
+  {
+   "space": "mel_hog",
+   "clean_ari": -0.002098479565119153,
+   "edited_ari": -0.004242191690339363,
+   "partition_agreement": 0.31621513999922934,
+   "largest_clean_cluster": 190,
+   "largest_edited_cluster": 182
+  },
+  {
+   "space": "mel_lbp",
+   "clean_ari": -0.003353885002778915,
+   "edited_ari": -0.0009511184879871902,
+   "partition_agreement": 0.18581937873189514,
+   "largest_clean_cluster": 212,
+   "largest_edited_cluster": 163
+  },
+  {
+   "space": "mel_pixels",
+   "clean_ari": 0.00016316232694279175,
+   "edited_ari": 0.0009266513316112439,
+   "partition_agreement": 0.8818388422209814,
+   "largest_clean_cluster": 242,
+   "largest_edited_cluster": 240
+  },
+  {
+   "space": "mel_pca",
+   "clean_ari": 0.05051766951645325,
+   "edited_ari": 0.020967203669922305,
+   "partition_agreement": 0.2969279330753838,
+   "largest_clean_cluster": 122,
+   "largest_edited_cluster": 128
+  },
+  {
+   "space": "cqt_hog",
+   "clean_ari": -0.0008234304522936725,
+   "edited_ari": 0.0023883439920614822,
+   "partition_agreement": 0.7472221450884556,
+   "largest_clean_cluster": 207,
+   "largest_edited_cluster": 202
+  },
+  {
+   "space": "cqt_lbp",
+   "clean_ari": -0.0041118521846936545,
+   "edited_ari": 0.004769369419112169,
+   "partition_agreement": 0.17314836293517893,
+   "largest_clean_cluster": 225,
+   "largest_edited_cluster": 222
+  },
+  {
+   "space": "cqt_pixels",
+   "clean_ari": -0.001551890530942457,
+   "edited_ari": 0.0009347475439762129,
+   "partition_agreement": 0.5701328317537598,
+   "largest_clean_cluster": 242,
+   "largest_edited_cluster": 241
+  },
+  {
+   "space": "cqt_pca",
+   "clean_ari": 0.0391077713950227,
+   "edited_ari": 0.018503582038464788,
+   "partition_agreement": 0.5406609421978532,
+   "largest_clean_cluster": 79,
+   "largest_edited_cluster": 94
+  }
+ ],
+ "sham_relative_drift": {
+  "CLAP": 3.209339922705112e-07,
+  "MERT": 6.782819355066749e-07,
+  "Handcrafted": 1.453228857784135e-08,
+  "stft_hog": 2.7225455596635584e-06,
+  "stft_lbp": 9.75844159256667e-07,
+  "stft_pixels": 7.044401627354091e-06,
+  "stft_pca": 1.587924742807445e-07,
+  "mel_hog": 4.699533633356623e-07,
+  "mel_lbp": 1.5281009382306365e-06,
+  "mel_pixels": 2.604285327834077e-06,
+  "mel_pca": 3.2365670676881564e-07,
+  "cqt_hog": 1.0905266663030488e-06,
+  "cqt_lbp": 2.7384369332139613e-06,
+  "cqt_pixels": 5.362046522350283e-06,
+  "cqt_pca": 4.4558419176610187e-07
+ }
+}

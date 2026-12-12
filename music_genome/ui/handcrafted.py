@@ -87,7 +87,8 @@ def render(explorer, dataset_status):
     # Query inputs above the grid: library song or uploaded audio.
     with query_panel("hc_search_bar"):
         st.markdown("### Find music")
-        mode = st.radio("Search method", ["Library song", "Audio file"], horizontal=True, key="hc_mode",
+        from music_genome.settings import AUDIO_ENABLED
+        mode = st.radio("Search method", ["Library song", "Audio file"] if AUDIO_ENABLED else ["Library song"], horizontal=True, key="hc_mode",
                         label_visibility="collapsed")
         try:
             if mode == "Library song":

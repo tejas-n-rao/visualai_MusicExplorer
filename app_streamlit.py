@@ -6,7 +6,7 @@ import streamlit as st
 
 from music_genome.dataset import load_manifest
 from music_genome.explorer import Explorer
-from music_genome.settings import DATA
+from music_genome.settings import DATA, AUDIO_ENABLED
 from music_genome.tile_player import render_playback_guard
 from music_genome.ui import atlas, eda, foundation, handcrafted, spectrogram
 
@@ -24,7 +24,7 @@ st.markdown("""<style>
 
 @st.cache_resource
 def load_tracks():
-    return tuple(load_manifest())
+    return tuple(load_manifest() if AUDIO_ENABLED else load_manifest(verify_audio=False))
 
 
 def activate(view):
@@ -53,7 +53,11 @@ except (OSError, ValueError):
 st.title("Music Genome")
 count = len(explorer.tracks)
 downloaded = status.get("downloaded_tracks", count)
-st.caption(f"{explorer.tracks[0].source_dataset} · {count:,} usable songs · {downloaded:,} downloaded")
+if AUDIO_ENABLED:
+    st.caption(f"{explorer.tracks[0].source_dataset} · {count:,} usable songs · {downloaded:,} downloaded")
+else:
+    st.caption(f"{explorer.tracks[0].source_dataset} · {count:,} songs · Representations only")
+    st.info("Audio-free catalog: explore, query library songs and saved CLAP prompts, use vector labs, and view analysis. Playback, crossfades and uploaded-audio queries require the audio setup.")
 
 # Hidden views do not run inference, projection work or their sidebar controls.
 querying, embedding_map, embedding_eda = st.tabs(

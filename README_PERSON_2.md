@@ -1,5 +1,7 @@
 # Music Genome — Person 2: Handcrafted features
 
+The [shared SQLite bundle](docs/REPRESENTATION_BUNDLE.md) contains the **entire `handcrafted_v1/` folder**, including raw/scaled features, missing masks, names/groups, frozen imputation/log/scaling and calibrated group distances. It preserves all 7,988 rows. Fingerprints, weighted library queries, attribute queries, Atlas and analysis work without audio through the existing modular store. For comparison with spectrogram spaces, align the 7,987 common IDs and exclude `fma_072059`; never assume row-order equality. The bundle/ZIP exporter is shared Person 1 integration, not a change to Person 2's representation.
+
 **Person 2: Aryan** · branch `feature/person-2-handcrafted` · builds on **Person 1 (Tejas)**'s shared app.
 
 The [project README](README.md) covers setup and the shared app; [Person 1's README](README_PERSON_1.md) describes the foundation/shared contribution: the FMA Small dataset, the Streamlit/Gradio/native shell, and the CLAP/MERT foundation-model prong. This file covers only Person 2's prong: describing each song with **interpretable, explicitly measured audio descriptors** and searching by a **weighted, explainable distance**.

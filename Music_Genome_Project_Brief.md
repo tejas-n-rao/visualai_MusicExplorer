@@ -295,6 +295,10 @@ Note: Make readble, brief readmes when implementing each feature.
 
 ## 8. Shared Streamlit workspace and branch workflow
 
+**Representation-only distribution:** store all 15 spaces, metadata, canonical numerical spectrogram thumbnails, frozen preprocessing/PCA models, prepared analyses, CLAP text-bank vectors and maps in one SQLite database. Launch with `scripts/representations.py serve --database <file>`. Exploration, library/saved-description queries, vector labs, Atlas and analysis must work without recordings/model weights. Disable audio uploads, playback and crossfade construction in this mode. Restore caches into a separate ignored workspace and reuse the same modular feature, ranking, ordering and UI functions. See [REPRESENTATION_BUNDLE.md](docs/REPRESENTATION_BUNDLE.md).
+
+Preserve the exact CLAP NPZ and entire handcrafted cache folder for collaborators, plus metadata, the 8,000-row source inventory and coverage report. CLAP/MERT/handcrafted cover 7,988 project-filtered tracks; spectrograms omit near-silent `fma_072059` and cover 7,987. Agreement/fusion must explicitly align the 7,987-ID intersection rather than assuming row-order equality.
+
 This section records the current integration direction and takes precedence over earlier optional-view or single-page suggestions. Keep all three methodological prongs separate and modular while exposing them in one Streamlit shell.
 
 ### Tab structure
