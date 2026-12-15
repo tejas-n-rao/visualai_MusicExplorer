@@ -16,7 +16,7 @@ from music_genome.exports import grid_png
 from music_genome.grid import render_grid
 from music_genome.tile_player import render_canvas, render_query_preview
 from .song_picker import pick_song
-from .workspace import collection_controls, query_panel
+from .workspace import collection_controls
 
 GROUP_HELP = {"rhythm": "tempo, onsets, tempogram", "harmony": "chroma, tonnetz", "timbre": "MFCCs, spectral shape",
               "dynamics": "RMS level", "texture": "spectral contrast, zero crossings", "repetition": "chroma lag similarity"}
@@ -28,6 +28,12 @@ GROUP_EXPLANATION = {
     "texture": "Match spectral contrast and zero crossings, which describe noisiness and spectral texture.",
     "repetition": "Match short repeating pitch patterns within the excerpt.",
 }
+PLAIN = {"rhythm": "beat", "harmony": "notes", "timbre": "tone", "dynamics": "loudness",
+         "texture": "texture", "repetition": "repetition"}
+# One-click weights: the focus group gets most of the say, the others still break ties.
+PRESETS = {"Balanced": {g: 1.0 for g in hc.GROUPS},
+           **{name: {g: 3.0 if g == focus else 0.25 for g in hc.GROUPS} for name, focus in
+              (("Beat", "rhythm"), ("Tone", "timbre"), ("Notes", "harmony"), ("Loudness", "dynamics"))}}
 DEFAULTS = {"order": "Original", "layout": "Raster", "seed": 42, "columns": 4, "page": 1, "page_size": 16, "k": 8,
             "metadata_filter": "", "tag_group": "Genre", "tag": "", "selected_id": None, "query": None,
             "weights": {g: 1.0 for g in hc.GROUPS}, "attribute_ranges": {}}
@@ -35,11 +41,22 @@ DEFAULTS = {"order": "Original", "layout": "Raster", "seed": 42, "columns": 4, "
 
 def render_fingerprint(heading, label, values, missing, key):
     """Query and selected-song strips share the same scale, groups and legend."""
-    with st.expander("Query representation" if heading == "Query fingerprint" else heading, expanded=heading == "Query fingerprint"), st.container(key=key):
+    with st.expander("Query representation" if heading == "Query fingerprint" else heading), st.container(key=key):
         st.markdown(f"**{heading}**")
         st.image(hc.fingerprint_image(values, missing), width="stretch")
         st.caption(label, help="Blue = below corpus average; red = above; grey = imputed. "
                    "The shared corpus scale is clipped to ±3 standard deviations for display only.")
+
+
+def closest_groups(contributions, weights):
+    """Active groups from most to least alike, undoing the weights so emphasis does not look like difference."""
+    active = [g for g in hc.GROUPS if weights[g] > 0]
+    return sorted(active, key=lambda g: contributions[g] / weights[g])
+
+
+def why(contributions, weights):
+    """Short reason for a match, e.g. "beat, tone"."""
+    return ", ".join(PLAIN[g] for g in closest_groups(contributions, weights)[:2])
 
 
 def render(explorer, dataset_status):
@@ -55,7 +72,8 @@ def render(explorer, dataset_status):
     state = {**DEFAULTS, **st.session_state.get("hc_view", {})}
     st.session_state.hc_view = state
     st.session_state.setdefault("hc_order", state["order"])
-    st.caption(f"{len(store.ids):,} songs · {len(hc.FEATURE_NAMES)} features")
+    st.caption("Find songs that measure alike: beat, notes, tone and loudness.",
+               help=f"{len(store.ids):,} songs, {len(hc.FEATURE_NAMES)} measurements each.")
     if store.spec["failed_tracks"]:
         st.info(f"{store.spec['failed_tracks']} catalog songs have no handcrafted features; extraction reasons are recorded locally.")
 
@@ -84,11 +102,33 @@ def render(explorer, dataset_status):
                 del st.session_state[key]
         st.session_state._playback_epoch = uuid.uuid4().hex
 
-    # Query inputs above the grid: library song or uploaded audio.
-    with query_panel("hc_search_bar"):
-        st.markdown("### Find music")
+    def set_weights(weights):
+        """Keep the sliders and the active weights in step."""
+        st.session_state.hc_view["weights"] = dict(weights)
+        for g in hc.GROUPS:
+            st.session_state[f"hc_w_{g}"] = float(weights[g])
+
+    def choose_preset():
+        if st.session_state.hc_preset:
+            set_weights(PRESETS[st.session_state.hc_preset])
+
+    def apply_weights():
+        proposed = {g: st.session_state[f"hc_w_{g}"] for g in hc.GROUPS}
+        if sum(proposed.values()) > 0:
+            st.session_state.hc_view["weights"] = proposed
+
+    for g in hc.GROUPS:
+        st.session_state.setdefault(f"hc_w_{g}", float(state["weights"][g]))
+    # Hand-tuned weights match no preset, so none is highlighted.
+    st.session_state.hc_preset = next((name for name, w in PRESETS.items() if w == state["weights"]), None)
+
+    # Search stays above the grid; every other control lives in one closed panel.
+    with st.container(border=True, key="hc_search_bar"):
         from music_genome.settings import AUDIO_ENABLED
-        mode = st.radio("Search method", ["Library song", "Audio file"] if AUDIO_ENABLED else ["Library song"], horizontal=True, key="hc_mode",
+        source, match_by = st.columns(2, vertical_alignment="bottom")
+        match_by.segmented_control("Match by", list(PRESETS), key="hc_preset", on_change=choose_preset,
+                                   help="What counts most when comparing songs. Fine-tune it under Customise.")
+        mode = source.radio("Search method", ["Library song", "Audio file"] if AUDIO_ENABLED else ["Library song"], horizontal=True, key="hc_mode",
                         label_visibility="collapsed")
         try:
             if mode == "Library song":
@@ -131,21 +171,18 @@ def render(explorer, dataset_status):
         except (ValueError, OSError, RuntimeError) as exc:
             st.info(f"Query preview unavailable: {exc}")
 
-    collection_controls(explorer, state, "hc_", reset_controls, "Reset query and filters", matches=True)
-    weights_panel, ranges_panel = st.columns(2)
-    with weights_panel, st.expander("Matching weights", expanded=False):
-        with st.form("hc_weights_form"):
-            proposed = {g: st.slider(f"{g.title()} — {GROUP_HELP[g]}", 0.0, 3.0, float(state["weights"][g]), 0.25,
-                                     key=f"hc_w_{g}", help=GROUP_EXPLANATION[g]) for g in hc.GROUPS}
-            if st.form_submit_button("Apply weights", width="stretch"):
-                if sum(proposed.values()) <= 0:
+    with st.expander("Customise"):
+        collection_controls(explorer, state, "hc_", reset_controls, "Reset query and filters", matches=True)
+        weights_panel, ranges_panel = st.columns(2)
+        with weights_panel, st.expander("Fine-tune matching"):
+            with st.form("hc_weights_form"):
+                for g in hc.GROUPS:
+                    st.slider(f"{PLAIN[g].title()} ({g})" if PLAIN[g] != g else g.title(), 0.0, 3.0, step=0.25,
+                              key=f"hc_w_{g}", help=f"{GROUP_EXPLANATION[g]} Uses {GROUP_HELP[g]}.")
+                if (st.form_submit_button("Apply weights", width="stretch", on_click=apply_weights)
+                        and not any(st.session_state[f"hc_w_{g}"] for g in hc.GROUPS)):
                     st.error("At least one weight must be above zero.")
-                else:
-                    state["weights"] = proposed
-        total = sum(state["weights"].values())
-        st.caption("Effective: " + ", ".join(f"{g} {w / total:.0%}" for g, w in state["weights"].items()))
-    with ranges_panel:
-        with st.expander("Attribute ranges (raw values)", expanded=bool(state["attribute_ranges"])):
+        with ranges_panel, st.expander("Filter by sound"):
             ranges = {}
             for label, name in hc.ATTRIBUTES.items():
                 column = store.raw[:, hc.FEATURE_NAMES.index(name)]
@@ -177,7 +214,9 @@ def render(explorer, dataset_status):
     with collection:
         previous, count, following = st.columns([1, 3, 1], vertical_alignment="center")
         previous.button("← Previous", disabled=grid.page <= 1, on_click=change_page, args=(-1,), key="hc_prev", width="stretch")
-        count.caption(f"{grid.total:,} tracks · page {grid.page} of {grid.pages}")
+        filtered = state["metadata_filter"] or state["tag"] or state["attribute_ranges"]
+        count.caption(f"{grid.total:,} {'matches' if matches is not None and state['order'] == 'Similarity' else 'songs'}"
+                      f" · page {grid.page} of {grid.pages}" + (" · filters on" if filtered else ""))
         following.button("Next →", disabled=grid.page >= grid.pages, on_click=change_page, args=(1,), key="hc_next", width="stretch")
         render_canvas(grid, explorer, state, "hc_grid", on_select=select_tile)
         if not grid.total:
@@ -194,13 +233,15 @@ def render(explorer, dataset_status):
             b.download_button("Grid PNG", grid_png(grid), "handcrafted_page.png", mime="image/png", key="hc_png")
 
     with side:
-        st.subheader("Similarity")
-        st.caption("Weighted distance ↓", help="Lower = more similar. These are not probabilities.")
         if matches:
-            st.dataframe([{"Song": explorer.lookup[i].label, "Distance": d} for i, d in matches], hide_index=True,
-                         height=min(350, 36 * (len(matches) + 1)),
-                         column_config={"Distance": st.column_config.NumberColumn(format="%.3f")})
-        st.divider()
+            st.subheader("Closest songs")
+            st.dataframe([{"Song": explorer.lookup[i].label, "Alike in": why(parts[i], state["weights"])}
+                          for i, _ in matches], hide_index=True, height=min(350, 36 * (len(matches) + 1)),
+                         column_config={"Song": st.column_config.TextColumn(width=125),
+                                        "Alike in": st.column_config.TextColumn(width=135)})
+            st.divider()
+        elif selected not in explorer.lookup:
+            st.caption("Search for a song above, or click a tile to see what it is like.")
         if selected in explorer.lookup:
             track = explorer.lookup[selected]
             st.markdown(f"**{track.label}**")
@@ -209,12 +250,17 @@ def render(explorer, dataset_status):
             st.button("Find similar to this", key="hc_find_selected", width="stretch",
                       on_click=set_query, args=("example", selected))
             if selected in parts:
-                st.caption("Distance by group", help="Weighted contributions sum to the total distance.")
-                st.dataframe([{"Group": g, "Contribution": parts[selected][g]} for g in hc.GROUPS], hide_index=True,
-                             column_config={"Contribution": st.column_config.NumberColumn(format="%.3f")})
-            if selected in store.row:
-                _, raw, missing = store.fingerprint(selected)
-                with st.expander("Measured values"):
+                ranked = closest_groups(parts[selected], state["weights"])
+                st.markdown(f"Most alike in **{why(parts[selected], state['weights'])}**"
+                            + (f", least in **{PLAIN[ranked[-1]]}**." if len(ranked) > 2 else "."))
+            with st.expander("The numbers"):
+                if selected in parts:
+                    st.caption(f"Distance {sum(parts[selected].values()):.3f}",
+                               help="Lower = more similar; not a probability. Weighted group contributions sum to the total.")
+                    st.dataframe([{"Group": g, "Contribution": parts[selected][g]} for g in hc.GROUPS], hide_index=True,
+                                 column_config={"Contribution": st.column_config.NumberColumn(format="%.3f")})
+                if selected in store.row:
+                    _, raw, missing = store.fingerprint(selected)
                     shown = [n for n in hc.FEATURE_NAMES if not any(s in n for s in ("mfcc", "chroma", "tonnetz", "contrast", "tempogram"))]
                     st.dataframe([{"Descriptor": n, "Value": None if missing[hc.FEATURE_NAMES.index(n)] else
                                    float(raw[hc.FEATURE_NAMES.index(n)]), "Unit": hc.unit_of(n)} for n in shown], hide_index=True)

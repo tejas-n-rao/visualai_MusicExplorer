@@ -32,9 +32,9 @@ All measured with **librosa** on the first 30 s of each song. A value that can't
 Open **Querying / Exploring → Handcrafted**:
 
 - **Search** with a library song or an uploaded clip (up to 50 MB) → **Find similar**.
-- **Weights:** six sliders (0–3) decide how much each ingredient counts; 0 switches it off.
-- **Attribute ranges:** e.g. only songs between 100–130 BPM.
-- **Click a tile** to play it and see its **fingerprint** (all 115 values as colours: blue = below average, red = above) and **why it matched** (distance per ingredient).
+- **Match by:** Balanced, Beat, Tone, Notes or Loudness in one click. Under **Customise → Fine-tune matching**, six sliders (0–3) set each ingredient; 0 switches it off.
+- **Customise → Filter by sound:** e.g. only songs between 100–130 BPM. Layout and genre filters live here too.
+- **Click a tile** to play it and read **why it matched** (e.g. "most alike in beat, tone"). **The numbers** has the distance per ingredient, and the **fingerprint** shows all 115 values as colours (blue = below average, red = above).
 - **Download** the results as CSV or the grid as PNG.
 
 ## Analysis (Embedding EDA tab)
@@ -45,7 +45,7 @@ Open **Querying / Exploring → Handcrafted**:
 2. **Ablation study:** each ingredient on its own, and what happens when one is removed (precision@7).
 3. **How genres differ:** tempo, loudness, brightness and more, per genre.
 
-First results on the 32-song pilot: **CLAP is best** (precision@10 18%, AMI 0.27). **Handcrafted is a close second** (17%), ahead of MERT. Random guessing gives 10%. **Timbre** is the most useful ingredient. The pilot is small (4 songs per genre), so treat these numbers as indicative only.
+On the full dataset (7,987 songs, [Vedant's meta-analysis](docs/META_ANALYSIS.md)), precision@10 is **CLAP 55%, handcrafted 34%**, random guessing 12%. So handcrafted features find same-genre songs far better than chance, but CLAP is clearly stronger, and adding handcrafted features to CLAP did not beat CLAP alone. Their strength is being explainable. (An early 32-song pilot put the two almost level; that did not hold up with more songs.)
 
 ## Run it
 

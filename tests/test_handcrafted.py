@@ -214,9 +214,25 @@ def test_query_fingerprint_stays_with_query_and_reset_clears_controls(feature_st
     app.slider(key="hc_w_rhythm").set_value(3.0)
     next(button for button in app.button if button.label == "Apply weights").click().run()
     assert app.session_state["hc_view"]["weights"]["rhythm"] == 3
+    assert app.session_state["hc_preset"] is None  # hand-tuned weights are not a preset
+    for g in hc.GROUPS:
+        app.slider(key=f"hc_w_{g}").set_value(0.0)
+    next(button for button in app.button if button.label == "Apply weights").click().run()
+    assert app.error and app.session_state["hc_view"]["weights"]["rhythm"] == 3  # all-zero is rejected
     app.button(key="hc_reset").click().run()
     assert not app.exception and app.session_state["hc_view"]["query"] is None
     assert app.slider(key="hc_w_rhythm").value == 1
     assert app.session_state["hc_view"]["weights"]["rhythm"] == 1
     assert "**Query fingerprint**" not in [item.value for item in app.markdown]
     st.cache_resource.clear()
+
+
+def test_presets_and_match_reason():
+    from music_genome.ui import handcrafted as ui
+    for weights in ui.PRESETS.values():
+        hc.check_weights(weights)
+    weights = {**ui.PRESETS["Beat"], "repetition": 0.0}
+    # Rhythm contributes most only because it is weighted most; per unit of weight it is the closest.
+    parts = {"rhythm": 0.3, "harmony": 0.2, "timbre": 0.1, "dynamics": 0.4, "texture": 0.5, "repetition": 0.0}
+    assert ui.closest_groups(parts, weights) == ["rhythm", "timbre", "harmony", "dynamics", "texture"]
+    assert ui.why(parts, weights) == "beat, tone"
