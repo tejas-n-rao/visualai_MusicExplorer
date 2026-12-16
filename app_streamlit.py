@@ -54,7 +54,9 @@ st.title("Music Genome")
 count = len(explorer.tracks)
 downloaded = status.get("downloaded_tracks", count)
 if AUDIO_ENABLED:
-    st.caption(f"{explorer.tracks[0].source_dataset} · {count:,} usable songs · {downloaded:,} downloaded")
+    st.caption(f"Explore {count:,} songs by how they sound. **Querying** finds songs that sound alike, **Embedding Atlas** "
+               "maps them all, and **Analysis** shows which method works best.",
+               help=f"{explorer.tracks[0].source_dataset}: {count:,} usable of {downloaded:,} downloaded songs.")
 else:
     st.caption(f"{explorer.tracks[0].source_dataset} · {count:,} songs · Representations only")
     st.info("Audio-free catalog: explore, query library songs and saved CLAP prompts, use vector labs, and view analysis. Playback, crossfades and uploaded-audio queries require the audio setup.")

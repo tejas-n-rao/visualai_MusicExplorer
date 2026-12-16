@@ -67,7 +67,7 @@ def render_comparison(explorer, store):
     top_cluster = max(rows, key=lambda r: r["ami"])
     b.metric("Clusters closest to genres", top_cluster["name"],
              f"AMI {top_cluster['ami']:.2f} · ARI {top_cluster['ari']:.2f}", delta_color="off")
-    with st.expander('Genre retrieval comparison', expanded=True):
+    with st.expander('Which one finds songs of the same genre?', expanded=True):
         frame = pd.DataFrame([{"name": r["name"], "score": r["precision"], "family": r["family"]} for r in shown] +
                              [{"name": "Random guess", "score": chance, "family": "Random"}])
         st.altair_chart(alt.Chart(frame).mark_bar(cornerRadiusEnd=4).encode(
@@ -80,8 +80,7 @@ def render_comparison(explorer, store):
             st.caption(f"Each genre has only a few songs here, so even a perfect representation could reach at most "
                        f"{memo['ceiling']:.0%} at precision@{k}.")
 
-    with st.expander('Clustering agreement', expanded=True):
-        st.markdown("**Do automatic clusters match the genres?**")
+    with st.expander('Do automatic clusters match the genres?'):
         st.caption(f"Each representation's songs are split into {memo['genres']} "
                    "groups automatically (no genre labels used), then compared with the real genres. "
                    "**ARI** (adjusted Rand index) and **AMI** (adjusted mutual information): 0 = no better than random, 1 = perfect match.")
@@ -106,13 +105,12 @@ def render_comparison(explorer, store):
             st.caption("Not computed yet: " + ", ".join(memo["missing"]))
     if memo["n"] < 200:
         st.warning(f"Only {memo['n']} songs: rankings can change with the full dataset.")
-    st.divider()
-
 
 
 def render(explorer):
     from music_genome.analysis.handcrafted.ui import _store
     try:
-        render_comparison(explorer, _store(explorer))
+        with st.spinner("Comparing the representations…"):
+            render_comparison(explorer, _store(explorer))
     except (ValueError, OSError) as exc:
         st.info(str(exc))

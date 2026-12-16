@@ -61,7 +61,7 @@ def render_query_spectrogram(explorer, query, transform):
     else:
         image, seconds = uploaded_query_image(query["value"], file_hash(query["value"]), transform)
         title = "Uploaded query audio"
-    with st.expander("Query representation", expanded=True), st.container(key=PREFIX + "query_spectrogram"):
+    with st.expander("Query representation"), st.container(key=PREFIX + "query_spectrogram"):
         st.markdown("**Query spectrogram**")
         st.image(colourise(image), width=480, output_format="PNG")
         st.caption(f"{title} · {transforms.LABELS[transform]} · {seconds:.1f} s")
@@ -107,21 +107,22 @@ def render(explorer, dataset_status):
         st.session_state.spectro_view = default_view()
         st.session_state._playback_epoch = uuid.uuid4().hex
 
-    # Representation and query inputs sit above the canvas.
-    with query_panel(PREFIX + "search_bar"):
-        heading, transform_column, descriptor_column, k_column = st.columns([2.6, 2, 2.2, 1])
-        heading.markdown("### Find music")
+    st.subheader("Spectrograms")
+    intro = st.empty()
+    # Search stays above the grid; every other control lives in one closed panel.
+    search, customise = st.container(), st.expander("Customise")
+    with search, query_panel(PREFIX + "search_bar"):
+        source, transform_column = st.columns(2, vertical_alignment="bottom")
         current_t, current_d = store.split(state["model"])
-        transform = transform_column.radio("Transform", transforms.TRANSFORMS, horizontal=True,
+        transform = transform_column.radio("Picture type", transforms.TRANSFORMS, horizontal=True,
                                            index=transforms.TRANSFORMS.index(current_t),
                                            format_func=transforms.LABELS.get, key=PREFIX + "transform",
-                                           help="Spectrogram used for both the thumbnails and matching features.")
-        descriptor = descriptor_column.selectbox("Descriptor", descriptors.DESCRIPTORS,
+                                           help="Three ways to draw sound: STFT spaces pitch evenly, Mel follows human hearing, CQT follows musical notes. "
+                                                "Used for both the tiles and the matching.")
+        descriptor = customise.selectbox("Descriptor", descriptors.DESCRIPTORS,
                                              index=descriptors.DESCRIPTORS.index(current_d),
                                              format_func=descriptors.LABELS.get, key=PREFIX + "descriptor",
-                                             help="Pixels: pooled 32×64 intensities. PCA: frozen reduction of the full 128×256 tensor, retaining at least 95% reference variance.")
-        state["k"] = k_column.selectbox("Matches", [8, 16, 32, 64], key=PREFIX + "k",
-                                        index=[8, 16, 32, 64].index(state["k"]) if state["k"] in (8, 16, 32, 64) else 0)
+                                             help="How two pictures are compared. Pixels: pooled 32×64 intensities. PCA: frozen reduction of the full 128×256 tensor, retaining at least 95% reference variance.")
         state["model"] = f"{transform}_{descriptor}"
 
         # Refuse to show anything from a missing or stale cache.
@@ -132,11 +133,13 @@ def render(explorer, dataset_status):
             st.code("python extract_spectrograms.py", language="bash")
             return
         missing = len(explorer.tracks) - len(config["track_ids"])
-        st.caption(f"{len(config['track_ids']):,} songs · {matrix.shape[1]:,} features" +
-                   (f" · {missing} without features" if missing else ""))
+        intro.caption("Each tile is a picture of a song's sound: time runs left to right, pitch runs upwards. "
+                      "Find songs whose pictures look alike.",
+                      help=f"{len(config['track_ids']):,} songs, {matrix.shape[1]:,} features each"
+                           + (f"; {missing} without features." if missing else "."))
 
         from music_genome.settings import AUDIO_ENABLED
-        mode = st.radio("Query source", ["Library song", "Audio file"] if AUDIO_ENABLED else ["Library song"], horizontal=True, key=PREFIX + "mode",
+        mode = source.radio("Query source", ["Library song", "Audio file"] if AUDIO_ENABLED else ["Library song"], horizontal=True, key=PREFIX + "mode",
                         label_visibility="collapsed")
         try:
             if mode == "Library song":
@@ -180,7 +183,8 @@ def render(explorer, dataset_status):
             st.info(f"Query preview unavailable: {exc}")
         query = state["query"]
 
-    collection_controls(explorer, state, PREFIX, reset, "Reset spectrogram view", shuffle=shuffle)
+    with customise:
+        collection_controls(explorer, state, PREFIX, reset, "Reset spectrogram view", shuffle=shuffle, matches=True)
 
     try:
         grid, _, details, _ = explorer.build(state)
@@ -195,7 +199,7 @@ def render(explorer, dataset_status):
         previous, count, following = st.columns([1, 3, 1], vertical_alignment="center")
         previous.button("← Previous", disabled=grid.page <= 1, on_click=change_page, args=(-1,),
                         width="stretch", key=PREFIX + "previous")
-        count.caption(f"{grid.total:,} tracks · {len(grid.cells)} on this page · Page {grid.page} of {grid.pages}")
+        count.caption(f"{grid.total:,} songs · page {grid.page} of {grid.pages}")
         following.button("Next →", disabled=grid.page >= grid.pages, on_click=change_page, args=(1,),
                          width="stretch", key=PREFIX + "next")
         comparison = explorer.comparison(state)
@@ -214,8 +218,8 @@ def render(explorer, dataset_status):
 
         # Enlarged spectrogram of the selected track with real axes.
         selected = explorer.lookup.get(state["selected_id"])
-        with st.expander("Selected song spectrogram", expanded=False):
-            if selected:
+        if selected:
+            with st.expander("Selected song spectrogram"):
                 st.markdown(f"**{selected.label}** · {selected.artist or 'Artist unavailable'}")
                 try:
                     image, valid_s = selected_image(explorer, selected, transform)
@@ -235,9 +239,9 @@ def render(explorer, dataset_status):
 
     # Scores stay beside the canvas, labelled with their feature space.
     with side, st.container(key=PREFIX + "similarity_panel"):
-        st.subheader("Similarity")
-        st.caption(f"{store.label(state['model'])} · cosine similarity", help="Ranking uses CSLS (k=10); scores show raw cosine.")
         if query:
+            st.subheader("Closest songs")
+            st.caption(f"{store.label(state['model'])} · cosine similarity", help="Ranking uses CSLS (k=10); scores show raw cosine.")
             reference = explorer.lookup[query["value"]].label if query["kind"] == "example" else "Uploaded audio"
             st.caption(f"Query: {reference}")
         if matches:
@@ -258,15 +262,14 @@ def render(explorer, dataset_status):
                            "in a 4×4 grid of regions. Visual similarity is not proof of musical similarity.")
         elif query:
             st.caption("No matches within these filters.")
-        st.divider()
-        st.markdown("**Selected song**")
-        if state["selected_id"] in explorer.lookup:
+        if query:
+            st.divider()
+        if state["selected_id"] not in explorer.lookup:
+            st.caption("Search above, or click a tile to see the song.")
+        else:
             track = explorer.lookup[state["selected_id"]]
-            st.write(track.label)
+            st.markdown(f"**{track.label}**")
             st.caption(track.artist or "Artist unavailable")
-            if "cosine_similarity" in details:
-                st.metric("Similarity", f"{details['cosine_similarity']:.3f}",
-                          help=f"Rank {details['similarity_rank']} in {store.label(state['model'])}")
-            st.button("Find similar spectrograms", on_click=query_selected, width="stretch", key=PREFIX + "find")
+            st.button("Find similar to this", on_click=query_selected, width="stretch", key=PREFIX + "find")
             with st.expander("Track details"):
                 st.json({**details, "active_model": store.label(state["model"])})

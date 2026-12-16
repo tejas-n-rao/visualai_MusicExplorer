@@ -78,22 +78,22 @@ def render(explorer, dataset_status):
         st.session_state.view = initial_state()
         st.session_state._playback_epoch = uuid.uuid4().hex
 
-    # Query inputs and reference playback can collapse together.
+    st.subheader("Foundation models")
+    st.caption("Describe a sound in words, or start from a song. An AI model trained on music finds the closest matches.")
+    # Search stays above the grid; every other control lives in one closed panel.
     with query_panel("search_bar"):
-        heading, model_column, k_column = st.columns([4, 1, 1])
-        heading.markdown("### Find music")
+        source, model_column = st.columns([4, 1], vertical_alignment="bottom")
         with model_column:
             state["model"] = st.selectbox("Embedding model", list(MODELS), index=0,
-                                           key="ui_model", on_change=change_model)
-        with k_column:
-            state["k"] = st.selectbox("Matches", [8, 16, 32, 64], index=[8, 16, 32, 64].index(state["k"]), key="match_count")
+                                           key="ui_model", on_change=change_model,
+                                           help="CLAP understands both words and audio. MERT works from audio only.")
         modes = ["Description", "Library song", "Audio file"] if state["model"] == "CLAP" else ["Library song", "Audio file"]
         if not AUDIO_ENABLED:
             modes = ["Library song", "Saved description"] if state["model"] == "CLAP" else ["Library song"]
         if st.session_state.get("search_mode") not in modes:
             st.session_state.search_mode = state.get("search_mode", modes[0]) if state.get("search_mode") in modes else modes[0]
-        mode = st.radio("Search method", modes, index=None, horizontal=True, key="search_mode",
-                        label_visibility="collapsed")
+        mode = source.radio("Search method", modes, index=None, horizontal=True, key="search_mode",
+                            label_visibility="collapsed")
         state["search_mode"] = mode
         try:
             if mode == "Description":
@@ -148,7 +148,8 @@ def render(explorer, dataset_status):
         except (ValueError, OSError, RuntimeError) as exc:
             st.info(f"Query preview unavailable: {exc}")
 
-    collection_controls(explorer, state, "ui_", reset, "Reset collection", shuffle=shuffle)
+    with st.expander("Customise"):
+        collection_controls(explorer, state, "ui_", reset, "Reset collection", shuffle=shuffle, matches=True)
 
     try:
         grid, _, details, _ = explorer.build(state)
@@ -162,7 +163,7 @@ def render(explorer, dataset_status):
     with collection:
         previous, count, following = st.columns([1, 3, 1], vertical_alignment="center")
         previous.button("← Previous", disabled=grid.page <= 1, on_click=change_page, args=(-1,), width="stretch")
-        count.caption(f"{grid.total:,} tracks · {len(grid.cells)} on this page · Page {grid.page} of {grid.pages}")
+        count.caption(f"{grid.total:,} songs · page {grid.page} of {grid.pages}")
         following.button("Next →", disabled=grid.page >= grid.pages, on_click=change_page, args=(1,), width="stretch")
         comparison = explorer.comparison(state)
         if comparison:
@@ -185,10 +186,10 @@ def render(explorer, dataset_status):
 
     # Keep scores beside the canvas and reference controls beside the query inputs.
     with side, st.container(key="similarity_panel"):
-        st.subheader("Similarity")
-        st.caption(f"{state['model']} · cosine similarity")
         query = state["query"]
         if query:
+            st.subheader("Closest songs")
+            st.caption(f"{state['model']} · cosine similarity")
             reference = explorer.lookup[query["value"]].label if query["kind"] == "example" else (
                 query["value"] if query["kind"] == "text" else "Uploaded audio")
             st.caption(f"Query: {reference}")
@@ -211,14 +212,14 @@ def render(explorer, dataset_status):
                                "which raises cosines even for different recordings.")
         elif query:
             st.caption("No matches within these filters.")
-        st.divider()
-        st.markdown("**Selected song**")
-        if state["selected_id"] in explorer.lookup:
+        if query:
+            st.divider()
+        if state["selected_id"] not in explorer.lookup:
+            st.caption("Search above, or click a tile to see the song.")
+        else:
             track = explorer.lookup[state["selected_id"]]
-            st.write(track.label)
+            st.markdown(f"**{track.label}**")
             st.caption(track.artist or "Artist unavailable")
-            if "cosine_similarity" in details:
-                st.metric("Similarity", f"{details['cosine_similarity']:.3f}")
-            st.button("Find neighbours", on_click=query_selected, width="stretch")
+            st.button("Find similar to this", on_click=query_selected, width="stretch")
             with st.expander("Track details"):
                 st.json(details)

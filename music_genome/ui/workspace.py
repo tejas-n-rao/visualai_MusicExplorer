@@ -8,8 +8,8 @@ from ..settings import LAYOUTS, ORDERS, TAG_GROUPS
 
 @contextmanager
 def query_panel(key):
-    """Hide query inputs and previews together without changing the query."""
-    with st.container(key=key), st.expander("Search & query", expanded=True):
+    """Keep the search inputs and the query preview together above the grid."""
+    with st.container(key=key, border=True):
         yield
 
 

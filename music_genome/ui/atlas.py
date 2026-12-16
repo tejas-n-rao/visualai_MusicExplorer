@@ -59,12 +59,15 @@ def atlas_state(styles):
 def render(explorer):
     from ..atlas_component import embedding_atlas
 
+    st.caption("Every dot is a song, coloured by genre. Dots that sit close together sound alike to the chosen method. "
+               "Click a dot to see the song.")
     # Every representation uses the same map, cache and point-media pipeline.
     source_control, method_control = st.columns(2, vertical_alignment="bottom")
     name = source_control.selectbox("Representation", REPRESENTATIONS, format_func=representation_label,
                                    key="atlas_representation")
-    method = method_control.radio("Projection", ["UMAP", "t-SNE"], horizontal=True, key="atlas_method")
-    with st.expander("Projection settings"):
+    method = method_control.radio("Projection", ["UMAP", "t-SNE"], horizontal=True, key="atlas_method",
+                                  help="Two ways to flatten many measurements onto a 2D map. Distances are approximate in both.")
+    with st.expander("Customise"):
         with st.form("atlas_settings"):
             seed = st.number_input("Projection seed", value=42, min_value=0, step=1)
             neighbors, min_dist, perplexity = 15, .1, 30
@@ -84,7 +87,7 @@ def render(explorer):
         path = projection_path(spec)
         if not path.exists() and not recompute:
             if not st.button(f"Compute {method} projection", key="compute_atlas"):
-                st.info("Projection not prepared.")
+                st.info("This map has not been made yet. Press the button to create it once; it is saved for next time.")
                 return
         if not path.exists():
             with st.spinner(f"Computing {name} {method}…"):

@@ -7,15 +7,15 @@ def render(explorer):
     from music_genome.analysis.handcrafted import ui as handcrafted_ui
     from music_genome.analysis.foundation import ui as foundation_ui
     from music_genome.analysis.stability import ui as stability_ui
-    tabs = st.tabs(["Foundation models", "Handcrafted ablation", "Stability", "Representation comparison"], key="analysis_tab", on_change="rerun")
-    for tab, name in zip(tabs, ["foundation", "handcrafted", "stability", "comparison"]):
+    tabs = st.tabs(["Representation comparison", "Handcrafted ablation", "Stability", "Foundation models"], key="analysis_tab", on_change="rerun")
+    for tab, name in zip(tabs, ["comparison", "handcrafted", "stability", "foundation"]):
         if tab.open:
             with tab:
                 if name == "comparison": comparison_ui.render(explorer)
                 elif name == "stability": stability_ui.render(explorer)
                 elif name == "handcrafted": handcrafted_ui.render(explorer)
                 else:
-                    clap, mert = st.tabs(["CLAP", "MERT"], key="foundation_analysis_model", on_change="rerun")
-                    for model_tab, model_name in ((clap,"CLAP"),(mert,"MERT")):
-                        if model_tab.open:
-                            with model_tab: foundation_ui.render(explorer, model_name)
+                    st.subheader("What do the AI models understand about music?")
+                    model = st.radio("AI model", ["CLAP", "MERT"], horizontal=True, key="foundation_analysis_model",
+                                     help="CLAP understands both words and audio. MERT works from audio only.")
+                    foundation_ui.render(explorer, model)

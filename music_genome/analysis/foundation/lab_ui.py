@@ -51,8 +51,9 @@ def math_details(kind,curve=None):
 def navigation(explorer, name, result):
     matrix,config=explorer.feature_store(name)
     ids=config.get('track_ids',explorer.ids)
-    with st.expander('Song waypoints and route controls', expanded=True):
+    with st.container(border=True):
         st.subheader('Build a listening bridge between songs',help='Choose 2–4 ordered waypoints. For every adjacent pair, form z(t)=L2_normalise((1−t)za+t zb). Each intermediate target retrieves the closest unused recording by cosine; endpoints are kept exactly. This is a SMOTE-like vector interpolation followed by retrieval. A high target-fit score means a nearby library vector exists; it does not prove a perceptually smooth transition. Changing waypoint order changes the path.')
+        st.caption('Pick a start and an end song. The model fills the gap with songs that gradually move from one to the other.')
         def randomize_waypoints():
             """Choose a fresh route and stop previews belonging to the previous route."""
             key = name + '_waypoints'
@@ -114,6 +115,7 @@ def steering(explorer,name,result):
     ids=config.get('track_ids',explorer.ids)
     if name=='CLAP' and result.get('semantic'):
         st.subheader('Steer a song using a text contrast',help='Construct q = L2_normalise(audio + strength × L2_normalise(text_target−text_source)). The direction subtracts one description and adds another in CLAP’s shared space. Strength zero recovers ordinary audio retrieval. Retrieve real songs, excluding the query. This is a semantic-arithmetic hypothesis to inspect by listening, not a reliable instrument editor.')
+        st.caption('Start from one song and push it towards an idea, such as more electronic. See which real songs are closest to the result.')
         song=pick_song(explorer,'Song to steer','steering_song',ids=ids,index=0)
         recording_table(explorer,[song],'steering_source_table',title='Source song')
         math_details('steering')
@@ -135,16 +137,6 @@ def steering(explorer,name,result):
         saved=st.session_state.get('steered_results')
         if saved and saved[:4]==(song,contrast,reverse,strength):
             recording_table(explorer,[i for i,_ in saved[4]],'steering_results_table',title='Steered recordings',extra=[{'Cosine to steered vector':score} for _,score in saved[4]])
-
-
-def listening(explorer,name,result):
-    labels=['Navigate between songs']
-    if name=='CLAP' and result.get('semantic'): labels.append('Steer a song')
-    tabs=st.tabs(labels,key=name+'_listening_mode',on_change='rerun')
-    if tabs[0].open:
-        with tabs[0]: navigation(explorer,name,result)
-    if len(tabs)>1 and tabs[1].open:
-        with tabs[1]: steering(explorer,name,result)
 
 
 def semantic_ui(explorer, result):

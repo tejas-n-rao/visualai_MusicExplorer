@@ -59,8 +59,8 @@ def render(explorer):
     if ceiling < 0.999:
         st.caption(f"With only a few songs per genre, the best possible score here is {ceiling:.0%}.")
 
-    with st.expander('Individual descriptor groups', expanded=True):
-        st.subheader("1 · Each ingredient on its own", help="Enable exactly one descriptor group at a time. Precision@k is the fraction of nearest songs sharing the query’s primary genre, excluding itself. The random baseline accounts for genre counts.")
+    with st.expander('1 · Each ingredient on its own', expanded=True):
+        st.caption("How well each ingredient groups genres when it is the only one used.", help="Enable exactly one descriptor group at a time. Precision@k is the fraction of nearest songs sharing the query’s primary genre, excluding itself. The random baseline accounts for genre counts.")
         frame = pd.DataFrame([{"name": NAMES[r["group"]], "score": r["alone"], "colour": BLUE} for r in parts] +
                              [{"name": "All ingredients", "score": together, "colour": GREEN},
                               {"name": "Random guess", "score": chance, "colour": GREY}])
@@ -69,9 +69,8 @@ def render(explorer):
             y=alt.Y("name:N", sort="-x", title="Audio descriptor group", axis=alt.Axis(labelLimit=240)), color=alt.Color("colour:N", scale=None),
             tooltip=["name", alt.Tooltip("score:Q", format=".0%")]), width="stretch")
 
-    with st.expander('Descriptor ablation', expanded=True):
-        st.subheader("2 · Take one ingredient away (ablation)", help="Remove one descriptor group, re-normalise remaining equal group weights, and recompute precision@k. Negative change means the removed group helped. No representation is retrained.")
-        st.caption("If results get worse without an ingredient, it was helping. If they get better, it was adding noise.")
+    with st.expander('2 · Take one ingredient away (ablation)'):
+        st.caption("If results get worse without an ingredient, it was helping. If they get better, it was adding noise.", help="Remove one descriptor group, re-normalise remaining equal group weights, and recompute precision@k. Negative change means the removed group helped. No representation is retrained.")
         frame = pd.DataFrame([{"name": NAMES[r["group"]], "change": r["removed_change"],
                                "effect": "Helping" if r["removed_change"] < 0 else "Adds noise"}
                               for r in parts])
@@ -87,8 +86,8 @@ def render(explorer):
         if len(rows) < 200:
             st.warning(f"Only {len(rows)} songs are loaded, so these numbers can change a lot with more data.")
 
-    with st.expander('Genre attribute distributions', expanded=True):
-        st.subheader("3 · How genres differ", help="Raw measured attribute values grouped by source genre. Dots are songs; boxes show quartiles and median, whiskers show the full range. Overlap does not by itself establish significance.")
+    with st.expander('3 · How genres differ'):
+        st.caption("Each dot is a song; the box shows the middle half of each genre. Genres are sorted by their typical value.", help="Raw measured attribute values grouped by source genre. Dots are songs; boxes show quartiles and median, whiskers show the full range. Overlap does not by itself establish significance.")
         label = st.selectbox("Compare genres by", list(hc.ATTRIBUTES), key="hc_eda_attribute")
         j = hc.FEATURE_NAMES.index(hc.ATTRIBUTES[label])
         frame = pd.DataFrame({"genre": labels, "value": raw[:, j],
@@ -98,7 +97,6 @@ def render(explorer):
         st.altair_chart(base.mark_boxplot(extent="min-max", opacity=.35, color=BLUE) +
                         base.mark_circle(size=45, opacity=.9, color=BLUE).encode(tooltip=["song", "genre", alt.Tooltip("value:Q", format=".3g")]),
                         width="stretch")
-        st.caption("Each dot is a song; the box shows the middle half of each genre. Genres are sorted by their typical value.")
 
     with st.expander("How is this measured?"):
         st.markdown(f"""

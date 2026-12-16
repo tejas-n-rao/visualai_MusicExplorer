@@ -29,7 +29,8 @@ def render(explorer):
         st.info("The saved study uses a different reference catalog.")
         return
     frame = pd.DataFrame(report["paired"])
-    st.caption("250 songs · 50 per edit · 15 representations · each edited query compared with its clean original")
+    st.caption("We changed 250 songs (louder or quieter, pitch, speed, noise, muffling) and checked whether each method still recognised them.",
+               help="50 songs per edit, 15 representations. Each edited query is compared with its clean original.")
     pooled = frame[frame.edit == "All"]
     identity_leader = pooled.loc[pooled.identity.idxmax()]
     genre_leader = pooled.loc[pooled.changed_precision.idxmax()]
@@ -42,7 +43,7 @@ def render(explorer):
         st.write("Distance is 1 − cosine for foundation and spectrogram vectors. Handcrafted uses the mean of its six calibrated group distances. Rankings here measure representation geometry before any spectrogram hub correction.")
         st.write("Different edits use different random groups. Compare spaces within an edit on exactly the same songs. Genre results use the first FMA genre tag. Multiple songs can share an artist.")
         st.dataframe(pd.Series(report["genre_counts"], name="Songs").rename_axis("Genre"), width="stretch")
-    with st.expander("Recovery, neighbours and genre precision · all representations", expanded=True):
+    with st.expander("How well did each method cope?", expanded=True):
         st.altair_chart(overview(frame), width="stretch")
         st.caption("All 250 edited queries. Each row shows the same representation across three percentage scales. Gold ticks mark clean genre precision; the green bars show edited precision.")
     with st.expander("Genre precision drop and uncertainty"):
@@ -51,11 +52,11 @@ def render(explorer):
     with st.expander("Compare audio modifications"):
         st.altair_chart(edit_comparison(frame), width="stretch")
         st.caption("Each column uses the same 50 edited songs across representations. Hover over a cell for the measured value.")
-    st.subheader("Results for each representation")
     examples = pd.DataFrame(report["examples"])
-    # Every space has its own collapsible plots and measurements.
-    for name in frame.space.unique():
-        with st.expander(representation_label(name)):
+    # One representation at a time keeps fifteen sets of results readable.
+    with st.expander("Look at one representation"):
+        name = st.selectbox("Representation", list(frame.space.unique()), format_func=representation_label, key="stability_space")
+        if name:
             selected = frame[(frame.space == name) & (frame.edit != "All")].copy()
             st.altair_chart(representation_edits(selected), width="stretch")
             table = pd.DataFrame({"Audio edit": selected.edit, "Recovered": selected.identity,
