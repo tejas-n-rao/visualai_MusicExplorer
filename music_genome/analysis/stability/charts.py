@@ -85,8 +85,8 @@ def edit_comparison(frame):
     ]):
         percent = field != "change_pp"
         limit = max(1, frame.change_pp.abs().max())
-        scale = alt.Scale(domain=[0, 1], scheme="blues") if percent else alt.Scale(
-            domain=[-limit, limit], scheme="redblue", domainMid=0)
+        scale = alt.Scale(domain=[0, 1], range=["#17222f", "#2f7f78", "#8ff0d2"]) if percent else alt.Scale(
+            domain=[-limit, limit], range=["#e59585", "#17222f", "#6eb6df"], domainMid=0)
         chart = alt.Chart(frame).mark_rect().encode(
             y=alt.Y("Representation:N", title=None, sort=order,
                     axis=alt.Axis(labels=index == 0, ticks=False, labelLimit=190)),

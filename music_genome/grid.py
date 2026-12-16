@@ -13,6 +13,9 @@ TILE = 208
 GAP = 8
 PITCH = TILE + GAP
 BACKGROUND = "#101824"
+# The dot always sits beside the written genre, so colour is never the only cue.
+GENRE_COLOURS = {"Rock": "#e5675f", "Electronic": "#6eb6df", "Hip-Hop": "#f2a65a", "Folk": "#9ccc65", "Pop": "#f48fb1",
+                 "Instrumental": "#b59ae5", "International": "#4dd0c4", "Experimental": "#d9c26b"}
 
 
 def ordered_ids(ids, order="Original", seed=42, matches=None):
@@ -96,13 +99,15 @@ def metadata_card(track, rank=None, score=None, selected=False, highlighted=Fals
     draw = ImageDraw.Draw(image)
     colour = "#71e2c0" if selected else "#e5b66a" if highlighted else "#34465d"
     draw.rounded_rectangle((1, 1, TILE - 2, TILE - 2), radius=12, outline=colour, width=3)
-    draw.text((14, 13), track.track_id, font=font(12), fill="#71e2c0")
+    genre = track.genre_tags[0] if track.genre_tags else "No genre"
+    draw.ellipse((14, 15, 23, 24), fill=GENRE_COLOURS.get(genre, "#8a9bb0"))
+    draw.text((30, 13), genre[:22], font=font(12), fill="#e6edf4")
     title = textwrap.wrap(track.label, width=20)[:3]
     draw.multiline_text((14, 37), "\n".join(title), font=font(16), fill="#ffffff", spacing=3)
     draw.text((14, 107), (track.artist or "Artist unavailable")[:25], font=font(12), fill="#c0cede")
-    tags = ", ".join((track.genre_tags or ()) + (track.instrument_tags or ()) + (track.mood_tags or ())) or "Tags unavailable"
+    tags = ", ".join((track.genre_tags or ())[1:] + (track.instrument_tags or ()) + (track.mood_tags or ()))
     draw.multiline_text((14, 129), "\n".join(textwrap.wrap(tags, 28)[:2]), font=font(11), fill="#c0cede")
-    footer = f"{track.excerpt_duration_s:.0f}s excerpt"
+    footer = f"{track.track_id}  |  {track.excerpt_duration_s:.0f}s"
     if rank is not None:
         footer += f"  |  #{rank}  {score:.3f}"
     if not tile_controls:

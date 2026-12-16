@@ -16,7 +16,27 @@ st.markdown("""<style>
     [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] { display: none; }
     .st-key-explorer_workspace [data-testid="stExpander"] { border-radius: 12px; background: #142133; }
     .st-key-explorer_workspace [data-testid="stExpander"] summary { font-weight: 600; }
-    h1 { letter-spacing: -.04em; }
+    [data-testid="stHeader"] { background: transparent; }
+    h1 { letter-spacing: -.03em; padding: 0 !important; }
+    /* Help text stays secondary by hue, not by fading it below readable contrast. */
+    [data-testid="stCaptionContainer"] { opacity: 1; color: #a7b9c9; }
+    [data-testid="stCaptionContainer"] p { color: inherit; }
+    [data-testid="stCaptionContainer"] strong { color: #e6edf4; }
+    /* Dark text on mint: white fails contrast at about 1.6:1. */
+    [data-testid^="stBaseButton-primary"], [data-testid^="stBaseButton-primary"] p { color: #0b1a17 !important; font-weight: 600; }
+    [data-testid^="stBaseButton-primary"]:hover { background: #8fecd0; border-color: #8fecd0; }
+    /* Main tabs are the navigation; tabs inside a page read as a quieter switcher. */
+    [data-testid="stTab"] p { font-size: 1.05rem; font-weight: 600; }
+    [role="tabpanel"] [role="tablist"] { width: fit-content; max-width: 100%; gap: 4px; padding: 4px; border: 0; border-radius: 10px; background: #17222f; }
+    [role="tabpanel"] [role="tablist"]::before, [role="tabpanel"] [role="tablist"]::after { display: none; }
+    [role="tabpanel"] [data-testid="stTab"] { height: auto; padding: 6px 14px; border-radius: 7px; transition: background-color .15s ease-out; }
+    [role="tabpanel"] [data-testid="stTab"] p { font-size: .92rem; font-weight: 500; }
+    [role="tabpanel"] [data-testid="stTab"]:hover { background: #1e2d3f; }
+    [role="tabpanel"] [data-testid="stTab"][aria-selected="true"] { background: #2a3f56; }
+    [role="tabpanel"] [data-testid="stTab"] .react-aria-SelectionIndicator { display: none; }
+    [data-testid="stMetricValue"], [data-testid="stDataFrame"] { font-variant-numeric: tabular-nums; }
+    ::selection { background: #71e2c0; color: #0b1a17; }
+    * { scrollbar-color: #34465d transparent; }
     .st-key-search_bar, .st-key-hc_search_bar, .st-key-sp_search_bar { background: #1c2b3d; border-radius: 12px; }
     .st-key-similarity_panel, .st-key-sp_similarity_panel { position: sticky; top: 4rem; }
 </style>""", unsafe_allow_html=True)

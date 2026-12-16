@@ -22,5 +22,5 @@ def heatmap(values, genres, title, normalise=False):
     st.altair_chart(alt.Chart(frame).mark_rect().encode(
         x=alt.X('Candidate genre:N', title='Predicted genre' if normalise else 'Genre in the text prompt'),
         y=alt.Y('Source genre:N', title='Audio recording’s source genre'),
-        color=alt.Color('Value:Q', title='Fraction of source genre' if normalise else 'Mean audio–text cosine',scale=alt.Scale(scheme='blues')),
+        color=alt.Color('Value:Q', title='Fraction of source genre' if normalise else 'Mean audio–text cosine',scale=alt.Scale(range=['#17222f','#2f7f78','#8ff0d2'])),
         tooltip=['Source genre','Candidate genre',alt.Tooltip('Value:Q',format='.3f')]),width="stretch")

@@ -52,8 +52,8 @@ def render(explorer):
              f"songs** and count how many are the **same genre**. Higher = the ingredient is better at grouping music.")
     a, b, c = st.columns(3)
     a.metric("Random guess", f"{chance:.0%}")
-    b.metric("All ingredients", f"{together:.0%}", f"{together / chance:.1f}× better than random", delta_color="off")
-    c.metric("Best single ingredient", NAMES[best["group"]].split(" (")[0], f"{best['alone']:.0%}", delta_color="off")
+    b.metric("All ingredients", f"{together:.0%}", f"{together / chance:.1f}× better than random", delta_color="off", delta_arrow="off")
+    c.metric("Best single ingredient", NAMES[best["group"]].split(" (")[0], f"{best['alone']:.0%} on its own", delta_color="off", delta_arrow="off")
 
     ceiling = eda.best_possible(labels, k)
     if ceiling < 0.999:
@@ -65,8 +65,8 @@ def render(explorer):
                              [{"name": "All ingredients", "score": together, "colour": GREEN},
                               {"name": "Random guess", "score": chance, "colour": GREY}])
         st.altair_chart(alt.Chart(frame).mark_bar(cornerRadiusEnd=4).encode(
-            x=alt.X("score:Q", title=f"Same-genre songs among the {k} most similar", axis=alt.Axis(format="%")),
-            y=alt.Y("name:N", sort="-x", title="Audio descriptor group", axis=alt.Axis(labelLimit=240)), color=alt.Color("colour:N", scale=None),
+            x=alt.X("score:Q", title=f"Same-genre songs among the {k} most similar", axis=alt.Axis(format=".0%", tickCount=5)),
+            y=alt.Y("name:N", sort="-x", title=None, axis=alt.Axis(labelLimit=240)), color=alt.Color("colour:N", scale=None),
             tooltip=["name", alt.Tooltip("score:Q", format=".0%")]), width="stretch")
 
     with st.expander('2 · Take one ingredient away (ablation)'):
@@ -75,8 +75,8 @@ def render(explorer):
                                "effect": "Helping" if r["removed_change"] < 0 else "Adds noise"}
                               for r in parts])
         st.altair_chart(alt.Chart(frame).mark_bar(cornerRadiusEnd=4).encode(
-            x=alt.X("change:Q", title="Change in score when removed", axis=alt.Axis(format="+%")),
-            y=alt.Y("name:N", sort="x", title="Removed descriptor group", axis=alt.Axis(labelLimit=240)),
+            x=alt.X("change:Q", title="Change in score when removed", axis=alt.Axis(format="+.0%", tickCount=5)),
+            y=alt.Y("name:N", sort="x", title=None, axis=alt.Axis(labelLimit=240)),
             color=alt.Color("effect:N", title=None, legend=alt.Legend(orient="bottom"),
                             scale=alt.Scale(domain=["Helping", "Adds noise"], range=[GREEN, RED])),
             tooltip=["name", alt.Tooltip("change:Q", format="+.1%")]), width="stretch")

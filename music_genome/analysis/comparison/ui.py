@@ -63,16 +63,16 @@ def render_comparison(explorer, store):
     st.write(f"Same test for every team member's representation, on the same **{memo['n']} songs**: "
              f"how many of each song's **{k} most similar songs** share its genre (precision@{k}).")
     a, b = st.columns(2)
-    a.metric(f"Best precision@{k}", winner["name"], f"{winner['precision']:.0%} vs {chance:.0%} random", delta_color="off")
+    a.metric(f"Best precision@{k}", winner["name"], f"{winner['precision']:.0%} vs {chance:.0%} random", delta_color="off", delta_arrow="off")
     top_cluster = max(rows, key=lambda r: r["ami"])
     b.metric("Clusters closest to genres", top_cluster["name"],
-             f"AMI {top_cluster['ami']:.2f} · ARI {top_cluster['ari']:.2f}", delta_color="off")
+             f"AMI {top_cluster['ami']:.2f} · ARI {top_cluster['ari']:.2f}", delta_color="off", delta_arrow="off")
     with st.expander('Which one finds songs of the same genre?', expanded=True):
         frame = pd.DataFrame([{"name": r["name"], "score": r["precision"], "family": r["family"]} for r in shown] +
                              [{"name": "Random guess", "score": chance, "family": "Random"}])
         st.altair_chart(alt.Chart(frame).mark_bar(cornerRadiusEnd=4).encode(
-            x=alt.X("score:Q", title=f"Same-genre songs among the {k} most similar", axis=alt.Axis(format="%")),
-            y=alt.Y("name:N", sort="-x", title="Representation", axis=alt.Axis(labelLimit=240)),
+            x=alt.X("score:Q", title=f"Same-genre songs among the {k} most similar", axis=alt.Axis(format=".0%", tickCount=5)),
+            y=alt.Y("name:N", sort="-x", title=None, axis=alt.Axis(labelLimit=240)),
             color=alt.Color("family:N", title=None, legend=alt.Legend(orient="bottom"),
                             scale=alt.Scale(domain=[*FAMILY_COLOURS, "Random"], range=[*FAMILY_COLOURS.values(), GREY])),
             tooltip=["name", alt.Tooltip("score:Q", format=".0%")]), width="stretch")
@@ -88,7 +88,7 @@ def render_comparison(explorer, store):
                               for r in shown for m, key in (("ARI", "ari"), ("AMI", "ami"))])
         st.altair_chart(alt.Chart(frame).mark_bar(cornerRadiusEnd=3).encode(
             x=alt.X("score:Q", title="Agreement with genre labels (0 = random, 1 = perfect)"),
-            y=alt.Y("name:N", sort=[r["name"] for r in sorted(shown, key=lambda r: -r["ami"])], title="Representation",
+            y=alt.Y("name:N", sort=[r["name"] for r in sorted(shown, key=lambda r: -r["ami"])], title=None,
                     axis=alt.Axis(labelLimit=240)),
             yOffset="metric:N", color=alt.Color("metric:N", title=None, legend=alt.Legend(orient="bottom"),
                                                  scale=alt.Scale(range=["#4c9be8", "#f2a65a"])),

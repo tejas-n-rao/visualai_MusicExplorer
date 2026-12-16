@@ -22,7 +22,7 @@ button:focus-visible { outline: 2px solid #71e2c0; outline-offset: -3px; }
 .playback-error { font: 12px system-ui, sans-serif; color: #ffbdad; margin: 0; line-height: 1.4; }
 .query-preview { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; border: 1px solid #34465d; border-radius: 10px; padding: 12px 14px; color: #f0f5fa; font: 13px/1.5 system-ui, sans-serif; }
 .query-metadata { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.query-heading { color: #71e2c0; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.query-heading { color: #71e2c0; font-size: 12px; }
 .query-metadata strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .query-metadata > span:last-child { color: #c0cede; font-size: 11px; }
 .query-controls { display: flex; gap: 7px; align-items: center; }
